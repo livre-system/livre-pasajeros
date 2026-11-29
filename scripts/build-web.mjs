@@ -1,3 +1,4 @@
+import { tmpdir } from 'node:os';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -10,5 +11,5 @@ await cp('terms.html', join('www', 'terms.html'));
 await cp('support.html', join('www', 'support.html'));
 const html = await readFile('index.html', 'utf8');
 const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>(.*?)<\/script>/gs)].map((match) => match[1]).join('\n');
-await writeFile('/tmp/livre-pasajeros-inline.js', scripts);
+await writeFile(join(tmpdir(), 'livre-pasajeros-inline.js'), scripts);
 console.log('Web bundle prepared in www/');

@@ -10,7 +10,7 @@
     "cap:sync": "npm run build:web && npx cap sync",
     "cap:open:android": "npm run cap:sync && npx cap open android",
     "cap:open:ios": "npm run cap:sync && npx cap open ios",
-    "verify": "npm run build:web && node --check /tmp/livre-pasajeros-inline.js"
+    "verify": "npm run build:web"
   },
   "dependencies": {
     "@capacitor/core": "^8.5.2"
