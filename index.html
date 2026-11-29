@@ -802,6 +802,10 @@
         setTimeout(()=>{map.invalidateSize();$('origin')?.focus()},100);
       }
 
+      function showPassengerCancellationPopup(reason){
+        const overlay=document.createElement('div');overlay.className='cancel-dialog-backdrop';overlay.innerHTML=`<div class="cancel-dialog" role="alertdialog" aria-modal="true"><h2>Viaje cancelado</h2><p>${escapeHtml(reason||'El viaje fue cancelado.')}</p><div class="cancel-dialog-actions"><button type="button" class="cancel-dialog-confirm">Entendido</button></div></div>`;document.body.appendChild(overlay);if(!$('cancelReasonStyles')){const style=document.createElement('style');style.id='cancelReasonStyles';style.textContent='.cancel-dialog-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(6,9,12,.7);backdrop-filter:blur(8px)}.cancel-dialog{width:min(430px,100%);padding:24px;border:1px solid #ff2d63;border-radius:24px;background:#11171b;color:#fff;box-shadow:0 24px 80px #000b}.cancel-dialog h2{margin:0 0 8px;font-size:24px}.cancel-dialog p{margin:0;color:#c3ccd1;line-height:1.45}.cancel-dialog-actions{display:flex;gap:8px;margin-top:16px}.cancel-dialog-actions button{flex:1;min-height:44px;border:0;border-radius:12px;background:#e8003d;color:#fff;font-weight:800}';document.head.appendChild(style)}overlay.querySelector('button').onclick=()=>overlay.remove();overlay.onclick=event=>{if(event.target===overlay)overlay.remove()}
+      }
+
       async function refreshTracking(token,signal){
         const response=await fetchFresh(API+'/mobility/tracking/'+encodeURIComponent(token),{signal});
         const trip=await response.json();
@@ -810,6 +814,10 @@
         renderInlineStatus(trip.status);
         renderReassignmentNotice(trip);
         if(['completed','cancelled','lost'].includes(trip.status)){
+          if(trip.status==='cancelled'){
+            const reason=String(trip.cancellation_reason||'').replace(/^cancelled_by_passenger:\s*/i,'').trim();
+            showPassengerCancellationPopup(reason?`Motivo informado: ${reason}`:'El viaje fue cancelado.');
+          }
           clearActiveTrip();
           resetTrackingView(trip.status==='completed'?'El viaje anterior ya finalizó. Podés pedir uno nuevo.':'El viaje anterior ya no está activo. Podés pedir uno nuevo.');
           return;
@@ -944,9 +952,24 @@
 
       $('requestForm').addEventListener('submit',async event=>{event.preventDefault();$('requestError').classList.add('hidden');const origin=$('origin').value.trim(),destination=$('destination').value.trim();if(!origin||!destination){showRequestError('Revisá origen y destino antes de continuar.');return}if(!canSubmitTrip()){showRequestError('Esperá a que aparezcan Livre Premium y Livre Ahorro, y elegí una opción.');return}if(!requirePassengerLogin())return;await submitTripRequest()});
 
+      async function askCancellationReason(){
+        return new Promise(resolve=>{
+          if(!$('cancelReasonStyles')){
+            const style=document.createElement('style');style.id='cancelReasonStyles';style.textContent=`
+              .cancel-dialog-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(6,9,12,.7);backdrop-filter:blur(8px)}
+              .cancel-dialog{width:min(430px,100%);padding:24px;border:1px solid #ff2d63;border-radius:24px;background:var(--panel,#11171b);box-shadow:0 24px 80px #000b;color:var(--ink,#fff)}
+              .cancel-dialog h2{margin:0 0 8px;font-size:24px;letter-spacing:-.04em}.cancel-dialog p{margin:0 0 18px;color:var(--muted,#89949b);font-size:13px;line-height:1.45}
+              .cancel-reasons{display:grid;gap:8px}.cancel-reasons button{padding:12px 14px;border:1px solid var(--line,#40505a);border-radius:12px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.cancel-reasons button.selected{border-color:#ff2d63;background:#ff2d6318}
+              .cancel-dialog textarea{width:100%;min-height:72px;margin-top:12px;padding:12px;border:1px solid var(--line,#40505a);border-radius:12px;background:#0b1013;color:inherit;font:inherit;resize:vertical;box-sizing:border-box}.cancel-dialog-actions{display:flex;gap:8px;margin-top:16px}.cancel-dialog-actions button{flex:1;min-height:44px;border:0;border-radius:12px;font:inherit;font-weight:800;cursor:pointer}.cancel-dialog-cancel{background:transparent!important;border:1px solid var(--line,#40505a)!important;color:inherit}.cancel-dialog-confirm{background:#e8003d;color:#fff}.cancel-dialog-confirm:disabled{opacity:.45;cursor:not-allowed}`;document.head.appendChild(style)
+          }
+          const overlay=document.createElement('div');overlay.className='cancel-dialog-backdrop';overlay.innerHTML=`<div class="cancel-dialog" role="dialog" aria-modal="true" aria-labelledby="cancelDialogTitle"><h2 id="cancelDialogTitle">¿Querés cancelar el viaje?</h2><p>Contanos brevemente por qué. Nos ayuda a mejorar el servicio.</p><div class="cancel-reasons"><button type="button" data-reason="El conductor no venía">El conductor no venía</button><button type="button" data-reason="Ya no necesito el viaje">Ya no necesito el viaje</button><button type="button" data-reason="Tuve un inconveniente">Tuve un inconveniente</button></div><textarea placeholder="Otro motivo (opcional)"></textarea><div class="cancel-dialog-actions"><button type="button" class="cancel-dialog-cancel">Volver</button><button type="button" class="cancel-dialog-confirm" disabled>Confirmar cancelación</button></div></div>`;document.body.appendChild(overlay)
+          const textarea=overlay.querySelector('textarea'),confirm=overlay.querySelector('.cancel-dialog-confirm');let reason='';const finish=value=>{overlay.remove();resolve(value)};overlay.querySelectorAll('[data-reason]').forEach(button=>button.onclick=()=>{reason=button.dataset.reason;textarea.value=reason;overlay.querySelectorAll('[data-reason]').forEach(item=>item.classList.toggle('selected',item===button));confirm.disabled=false});textarea.oninput=()=>{reason=textarea.value.trim();confirm.disabled=reason.length<2};overlay.querySelector('.cancel-dialog-cancel').onclick=()=>finish(null);confirm.onclick=()=>finish(reason);overlay.onclick=event=>{if(event.target===overlay)finish(null)};textarea.focus()
+        })
+      }
+
       // ── Botones de la segunda pantalla (stand-by) ──
       $('newTrip').addEventListener('click',()=>resetTrackingView());
-      $('cancelTrip').addEventListener('click',async()=>{if(!currentTrackingToken||$('cancelTrip').disabled)return;if(!window.confirm('¿Querés cancelar este viaje?'))return;setButton($('cancelTrip'),'Cancelando…',true);try{const response=await fetch(API+'/mobility/tracking/'+encodeURIComponent(currentTrackingToken)+'/cancel',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store'});const data=await response.json();if(!response.ok)throw Error(data.detail||'No se pudo cancelar el viaje');clearActiveTrip();resetTrackingView()}catch(error){$('trackNotice').textContent=error.message;$('trackNotice').classList.remove('hidden');setButton($('cancelTrip'),'Cancelar viaje',false)}});
+      $('cancelTrip').addEventListener('click',async()=>{if(!currentTrackingToken||$('cancelTrip').disabled)return;const reason=await askCancellationReason();if(!reason)return;setButton($('cancelTrip'),'Cancelando…',true);try{const response=await fetch(API+'/mobility/tracking/'+encodeURIComponent(currentTrackingToken)+'/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason}),cache:'no-store'});const data=await response.json();if(!response.ok)throw Error(data.detail||'No se pudo cancelar el viaje');clearActiveTrip();resetTrackingView()}catch(error){$('trackNotice').textContent=error.message;$('trackNotice').classList.remove('hidden');setButton($('cancelTrip'),'Cancelar viaje',false)}});
       $('shareTrip').addEventListener('click',async()=>{const url=location.href;try{if(navigator.share)await navigator.share({title:'Seguimiento de mi viaje Livre',url});else{await navigator.clipboard.writeText(url);$('trackNotice').textContent='Link copiado para compartir.';$('trackNotice').classList.remove('hidden')}}catch(_){}});
       $('passengerMessageForm').addEventListener('submit',async event=>{event.preventDefault();const input=$('passengerMessage'),body=input.value.trim();if(!body||!currentTrackingToken)return;input.disabled=true;try{const response=await sendMessageWithRetry(API+'/mobility/tracking/'+encodeURIComponent(currentTrackingToken)+'/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body,client_message_id:messageId()})});if(!response.ok)throw Error('No se pudo enviar el mensaje');input.value='';await refreshPassengerMessages(currentTrackingToken)}catch(error){$('chatNotice').textContent=error.message}finally{input.disabled=false}});
 
@@ -954,10 +977,11 @@
       $('inlineNewTrip').addEventListener('click',()=>resetTrackingView());
       $('inlineCancelTrip').addEventListener('click',async()=>{
         if(!currentTrackingToken||$('inlineCancelTrip').disabled)return;
-        if(!window.confirm('¿Querés cancelar este viaje?'))return;
+        const reason=await askCancellationReason();
+        if(!reason)return;
         setButton($('inlineCancelTrip'),'Cancelando…',true);
         try{
-          const response=await fetch(API+'/mobility/tracking/'+encodeURIComponent(currentTrackingToken)+'/cancel',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store'});
+          const response=await fetch(API+'/mobility/tracking/'+encodeURIComponent(currentTrackingToken)+'/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason}),cache:'no-store'});
           const data=await response.json();
           if(!response.ok)throw Error(data.detail||'No se pudo cancelar el viaje');
           renderInlineStatus(data.status);
