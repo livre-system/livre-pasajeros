@@ -514,10 +514,10 @@
     }
   </style>
   <style>
-    .locate-button { flex: 0 0 42px; width: 42px; height: 42px; margin-right: 6px; border: 1px solid var(--teal); border-radius: 10px; background: color-mix(in srgb,var(--teal) 12%,transparent); color: var(--teal); font-size: 24px; line-height: 1; cursor: pointer; }
+    .locate-button { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); z-index: 2; display: grid; place-items: center; width: 38px; height: 38px; margin: 0; border: 1px solid var(--teal); border-radius: 10px; background: var(--panel); color: var(--teal); font-size: 20px; line-height: 1; cursor: pointer; }
     .locate-button:hover, .locate-button:focus-visible { background: var(--teal); color: #fff; outline: none; }
     .locate-button.is-loading { animation: livre-location-pulse 1s ease-in-out infinite; }
-    @keyframes livre-location-pulse { 50% { opacity: .45; transform: scale(.94); } }
+    #origin { padding-right: 54px; }
 
     .service-options.is-loading { min-height: 86px; opacity: .72; position: relative; }
     .service-options.is-loading::after { content: 'Buscando opciones…'; display: block; padding: 14px; border: 1px dashed var(--teal); border-radius: 12px; color: var(--teal); font-size: 12px; font-weight: 700; }
@@ -555,7 +555,7 @@
       <!-- ── Formulario de solicitud ── -->
       <form id="requestForm" class="panel form-panel" novalidate>
         <div class="panel-heading"><div><h2>Pedí tu viaje</h2><p>Completá los datos para enviar la solicitud.</p></div><span class="step">DATOS DEL VIAJE</span></div>
-        <div class="field"><label for="origin">PUNTO DE PARTIDA</label><div class="input-wrap"><span class="marker"></span><input id="origin" required minlength="3" autocomplete="street-address"><button id="locatePassenger" class="locate-button" type="button" aria-label="Usar mi ubicación">⌖</button></div></div>
+        <div class="field"><label for="origin">PUNTO DE PARTIDA</label><div class="input-wrap"><span class="marker"></span><input id="origin" required minlength="3" autocomplete="street-address"><button id="locatePassenger" class="locate-button" type="button" aria-label="Usar mi ubicación" title="Usar mi ubicación">⌖</button></div></div>
         <div class="field"><label for="destination">DESTINO</label><div class="input-wrap destination"><span class="marker"></span><input id="destination" required minlength="3" autocomplete="street-address"></div></div>
         <div class="field service-field"><label>SERVICIO</label><div id="serviceOptions" class="service-options" aria-live="polite"><span class="service-empty">Completá origen y destino para elegir.</span></div></div>
         <output id="fare" class="sr-only" data-value=""></output>
