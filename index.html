@@ -527,7 +527,7 @@
         <div class="field service-field"><label>SERVICIO</label><div id="serviceOptions" class="service-options" aria-live="polite"><span class="service-empty">Completá origen y destino para elegir.</span></div></div>
         <output id="fare" class="sr-only" data-value=""></output>
         <div id="requestError" class="error hidden" role="alert"></div>
-        <div class="form-actions"><button class="btn" id="requestButton" type="submit">Solicitar viaje</button></div>
+        <div class="form-actions"><button class="btn livre-button-primary" id="requestButton" type="submit">Solicitar viaje</button></div>
         <p class="form-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 10v6m0-9h.01"></path></svg><span>Tu solicitud se procesa de forma segura. No compartimos tus datos con proveedores externos.</span></p>
       </form>
 
@@ -546,8 +546,8 @@
         <div class="updated" style="margin-top:14px"><span id="inlineTrackUpdated"></span></div>
         <div id="inlineTrackNotice" class="notice hidden" role="status"></div>
         <div class="inline-actions">
-          <button id="inlineCancelTrip" class="btn danger" type="button">Cancelar viaje</button>
-          <button id="inlineNewTrip" class="btn secondary" type="button">Nuevo pedido</button>
+          <button id="inlineCancelTrip" class="btn danger livre-button-primary" type="button">Cancelar viaje</button>
+          <button id="inlineNewTrip" class="btn secondary livre-button-secondary" type="button">Nuevo pedido</button>
         </div>
         <section class="chat" aria-label="Mensajes del viaje">
           <div class="chat-head"><strong>Mensajes</strong><span id="inlineChatNotice">Canal pasajero · conductor</span></div>
@@ -581,7 +581,7 @@
       <div id="driverCard" class="driver-card hidden"><div class="driver-avatar">L</div><div><strong id="driverName">Conductor asignado</strong><span id="vehicleInfo">Información del vehículo pendiente</span></div></div>
       <div class="updated"><span id="trackUpdated">Esperando ubicación</span><span id="trackRefresh">Actualización automática</span></div>
       <div id="trackNotice" class="notice hidden" role="status"></div>
-      <div class="tracking-actions"><button id="cancelTrip" class="btn danger" type="button">Cancelar viaje</button><button id="shareTrip" class="btn" type="button">Compartir viaje</button><button id="newTrip" class="btn secondary" type="button">Nuevo pedido</button></div>
+      <div class="tracking-actions"><button id="cancelTrip" class="btn danger livre-button-primary" type="button">Cancelar viaje</button><button id="shareTrip" class="btn livre-button-secondary" type="button">Compartir viaje</button><button id="newTrip" class="btn secondary livre-button-secondary" type="button">Nuevo pedido</button></div>
       <section class="chat" aria-label="Mensajes del viaje"><div class="chat-head"><strong>Mensajes</strong><span id="chatNotice">Canal pasajero · conductor</span></div><div id="passengerMessages" class="messages"></div><form id="passengerMessageForm" class="chat-form"><label class="sr-only" for="passengerMessage">Mensaje</label><input id="passengerMessage" maxlength="1000" placeholder="Escribí un mensaje…" autocomplete="off"><button class="btn" type="submit">Enviar</button></form></section>
     </section>
   </main>
