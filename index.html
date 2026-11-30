@@ -135,6 +135,9 @@
     /* ── Cabecera de panel ── */
     .panel-heading { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 20px }
     .panel-heading h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.04em; color: var(--ink) }
+    .form-panel, .map-panel { box-shadow: var(--shadow-md); }
+    .service-option { border: 1px solid var(--line); border-radius: var(--radius); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .service-option:hover, .service-option.selected { transform: translateY(-2px); border-color: var(--teal); box-shadow: 0 8px 22px #087f8322; }
     .panel-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4 }
     .step { color: var(--subtle); font-size: 10px; font-weight: 800; letter-spacing: .08em; white-space: nowrap; text-transform: uppercase; margin-top: 3px }
 
