@@ -519,7 +519,16 @@
     .locate-button.is-loading { animation: livre-location-pulse 1s ease-in-out infinite; }
     #origin { padding-right: 54px; }
 
-    .service-options.is-loading { min-height: 86px; opacity: .72; position: relative; }
+    html[data-theme="dark"] .intro { background: linear-gradient(125deg,#111c28 0%,#111c28 55%,#0b3031 100%); border: 1px solid #28404b; box-shadow: 0 14px 36px #0008; }
+    html[data-theme="dark"] .intro h1 { color: #f5f7f8; }
+    html[data-theme="dark"] .intro p { color: #b8c7cf; }
+    html[data-theme="dark"] .form-panel { background: #101b28; border-color: #2a3c4c; }
+    html[data-theme="dark"] .map-panel { background: #111c28; border-color: #2a3c4c; }
+    html[data-theme="dark"] .map-panel .map-title strong, html[data-theme="dark"] .map-panel .map-title span { color: #f5f7f8; }
+    html[data-theme="dark"] .leaflet-container { background: #172431; }
+    html[data-theme="dark"] .leaflet-tile { filter: brightness(.72) contrast(1.08) saturate(.75); }
+    html[data-theme="dark"] .locate-button { background: #152635; color: #53dfc0; border-color: #087f83; }
+
     .service-options.is-loading::after { content: 'Buscando opciones…'; display: block; padding: 14px; border: 1px dashed var(--teal); border-radius: 12px; color: var(--teal); font-size: 12px; font-weight: 700; }
 
     .app-header { background: linear-gradient(110deg,#101820 0%,#101820 68%,#087f83 150%); }
