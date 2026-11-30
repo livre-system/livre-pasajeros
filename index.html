@@ -431,7 +431,13 @@
       .field input, .fare-output { height: 52px; font-size: 16px }
       .btn { height: 52px; font-size: 15px }
       .map-panel { min-height: 300px; border-radius: 18px }
-      #map { height: 260px; min-height: 260px }
+      #map { height: 260px; min-height: 260px; overflow: hidden }
+      #map .leaflet-map-pane,
+      #map .leaflet-tile-pane,
+      #map .leaflet-overlay-pane,
+      #map .leaflet-marker-pane,
+      #map .leaflet-shadow-pane,
+      #map .leaflet-popup-pane { max-width: 100%; }
       .account-modal { padding: 12px }
       .account-modal-card { padding: 20px; border-radius: 20px }
 
