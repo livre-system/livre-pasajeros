@@ -22,3 +22,4 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .livre-state[data-state="error"] { color:#9a0030; border-color:#ffc6d4; background:#fff0f3; }
 .livre-state[data-state="success"] { color:var(--livre-teal-dark); border-color:#9bd8d6; background:var(--livre-teal-lt); }
 .livre-modal-surface { border-radius:var(--livre-radius-lg); box-shadow:var(--livre-shadow-md); }
+.livre-card-surface { border:1px solid var(--livre-line); border-radius:var(--livre-radius-md); box-shadow:var(--livre-shadow-sm); }
