@@ -489,10 +489,13 @@
       .app-header { height: 52px }
       .app { padding-top: 12px; padding-bottom: 20px }
       .intro { display: none }
-      .request-layout { grid-template-columns: minmax(280px, 40%) 1fr; gap: 12px }
-      .form-panel { padding: 14px }
+      .request-layout { grid-template-columns: minmax(280px, 40%) minmax(0, 1fr); gap: 12px; min-width: 0; height: calc(100dvh - 84px); overflow: hidden }
+      .request-layout > * { min-width: 0 }
+      .form-panel { padding: 14px; overflow-y: auto; max-height: calc(100dvh - 84px) }
+      .map-panel { min-height: 0; height: calc(100dvh - 84px); overflow: hidden }
+      #map { height: 100%; min-height: 0 }
       .field { margin-top: 8px }
-      #map { height: calc(100dvh - 52px); min-height: 240px }
+      #map { height: 100%; min-height: 0 }
       .tracking-card { max-height: 80dvh; padding-top: 12px }
     }
   </style>
