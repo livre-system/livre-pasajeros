@@ -491,7 +491,9 @@
     }
 
     @media (orientation: landscape) and (max-height: 520px) {
-      .app-header { height: 52px }
+      .app-header { height: 52px; padding: 0 10px }
+      .account-trigger { height: 44px; min-width: 44px }
+      .theme-toggle { height: 44px; width: 44px }
       .app { padding-top: 12px; padding-bottom: 20px }
       .intro { display: none }
       .request-layout { grid-template-columns: minmax(280px, 40%) minmax(0, 1fr); gap: 12px; min-width: 0; height: calc(100dvh - 84px); overflow: hidden }
