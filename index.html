@@ -890,11 +890,11 @@
           return;
         }
         // Actualizar direcciones
-        $('trackOrigin').textContent=trip.origin||'—';
-        $('trackDestination').textContent=trip.destination||'—';
+        $('trackOrigin').textContent=trip.origin_short||trip.origin||'—';
+        $('trackDestination').textContent=trip.destination_short||trip.destination||'—';
         $('trackTitle').textContent=trip.driver_name?'Viaje con '+trip.driver_name:'Tu viaje';
-        $('inlineTrackOrigin').textContent=trip.origin||'—';
-        $('inlineTrackDestination').textContent=trip.destination||'—';
+        $('inlineTrackOrigin').textContent=trip.origin_short||trip.origin||'—';
+        $('inlineTrackDestination').textContent=trip.destination_short||trip.destination||'—';
         $('inlineTripTitle').textContent=trip.driver_name?'Viaje con '+trip.driver_name:'Tu viaje';
         updateDriver(trip);
         updateInlineDriver(trip);
