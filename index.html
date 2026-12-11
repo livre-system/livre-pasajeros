@@ -1003,7 +1003,7 @@
         let response=null,data=null;
         setButton($('requestButton'),serviceTypeId===2?'Creando solicitud…':'Enviando solicitud…',true);
         try{
-          response=await fetch(API+'/mobility/requests',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({origin,destination,passenger:passengerName,whatsapp_user:passengerIdentity,fare,service_type_id:serviceTypeId,activity_type:'real',payment_method:serviceTypeId===2?'pending':'cash'})});
+          response=await fetch(API+'/mobility/requests',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({origin,destination,passenger:passengerName,whatsapp_user:passengerIdentity,source:'passenger',fare,service_type_id:serviceTypeId,activity_type:'real',payment_method:serviceTypeId===2?'pending':'cash'})});
           data=await response.json();
           if(response.status===401){
             clearExpiredPassengerSession();
