@@ -1003,6 +1003,13 @@
         let response=null,data=null;
         setButton($('requestButton'),serviceTypeId===2?'Creando solicitud…':'Enviando solicitud…',true);
         try{
+          // Sin sesión el servidor no sabe quién pide: se revisa el último viaje guardado en este teléfono.
+          const activeTrip=loadActiveTrip();
+          if(activeTrip?.token){
+            const tr=await fetch(API+'/mobility/tracking/'+encodeURIComponent(activeTrip.token),{cache:'no-store'});
+            if(tr.ok){const t=await tr.json();if(!['completed','cancelled','lost'].includes(t.status)){throw Error('Ya tenés un viaje abierto. Terminalo o cancelalo antes de pedir otro.')}}
+            else if(tr.status===404){clearActiveTrip()}
+          }
           response=await fetch(API+'/mobility/requests',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({origin,destination,passenger:passengerName,whatsapp_user:passengerIdentity,source:'passenger',fare,service_type_id:serviceTypeId,activity_type:'real',payment_method:serviceTypeId===2?'pending':'cash'})});
           data=await response.json();
           if(response.status===401){
