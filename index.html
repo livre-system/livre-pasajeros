@@ -1598,6 +1598,17 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         finally{LIVI.starting=false}
       }
       async function liviStop(){const c=LIVI.conv;LIVI.conv=null;try{await c?.endSession()}catch(_){}liviSet('off','Livi inactiva')}
+      /* ===== Bienvenida con Livi (primera visita) ===== */
+      const SHOW_LIVI_INTRO=true;
+      function liviIntroClose(){localStorage.setItem('livre.passenger.introSeen','1');$('liviIntro').classList.add('hidden')}
+      function liviIntroTyping(text){const el=$('liviIntroText');el.textContent='';let i=0;const tick=()=>{el.textContent=text.slice(0,i++);if(i<=text.length)setTimeout(tick,28)};tick()}
+      document.addEventListener('DOMContentLoaded',()=>{
+        if(!SHOW_LIVI_INTRO||localStorage.getItem('livre.passenger.introSeen'))return;
+        $('liviIntro').classList.remove('hidden');
+        liviIntroTyping('Hola, soy Livi. Puedo pedirte un viaje hablando, decirte cómo va tu viaje o ayudarte con tu cuenta.');
+        $('liviIntroGo').addEventListener('click',liviIntroClose);
+        $('liviIntroTalk').addEventListener('click',()=>{liviIntroClose();liviStart()});
+      });
       document.addEventListener('DOMContentLoaded',()=>{$('liviButton').addEventListener('click',()=>{LIVI.conv?liviStop():liviStart()});liviSet('off','Livi inactiva')});
     })();
 
@@ -1611,5 +1622,24 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
 .livi-fab[data-state="on"] + .livi-label,.livi-fab[data-state="connecting"] + .livi-label{display:block}
 @keyframes liviPulse{0%{box-shadow:0 0 0 0 #e8003d66}70%{box-shadow:0 0 0 14px #e8003d00}100%{box-shadow:0 0 0 0 #e8003d00}}
 </style>
+<style>
+.livi-intro{position:fixed;inset:0;z-index:2000;background:#fff;color:#0f1923;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;font-family:Inter,system-ui,sans-serif}
+.livi-intro.hidden{display:none}
+.livi-intro-mascot{width:150px;height:150px;border-radius:50%;background:#e8003d;display:grid;place-items:center;box-shadow:0 14px 40px #e8003d40;animation:liviFloat 3s ease-in-out infinite}
+.livi-intro-bubble{margin-top:22px;max-width:320px;font-size:18px;line-height:1.45;color:#0f1923;min-height:54px}
+.livi-intro-actions{margin-top:28px;display:grid;gap:12px;width:min(320px,100%)}
+.livi-intro-actions button{height:52px;border-radius:12px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;border:1px solid #e8003d}
+.livi-intro-actions .primary{background:#e8003d;color:#fff}
+.livi-intro-actions .secondary{background:#fff;color:#e8003d}
+@keyframes liviFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+</style>
+<div id="liviIntro" class="livi-intro hidden" role="dialog" aria-label="Bienvenida a Livi">
+  <div class="livi-intro-mascot"><svg width="78" height="78" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="9.5" r=".8" fill="#fff"/><circle cx="15" cy="9.5" r=".8" fill="#fff"/></svg></div>
+  <p class="livi-intro-bubble" id="liviIntroText"></p>
+  <div class="livi-intro-actions">
+    <button type="button" class="primary" id="liviIntroGo">Pedir un viaje</button>
+    <button type="button" class="secondary" id="liviIntroTalk">Hablar con Livi</button>
+  </div>
+</div>
 </body>
 </html>
