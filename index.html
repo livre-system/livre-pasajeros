@@ -1600,10 +1600,12 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       async function liviStop(){const c=LIVI.conv;LIVI.conv=null;try{await c?.endSession()}catch(_){}liviSet('off','Livi inactiva')}
       /* ===== Bienvenida con Livi (primera visita) ===== */
       const SHOW_LIVI_INTRO=true;
-      function liviIntroClose(){localStorage.setItem('livre.passenger.introSeen','1');$('liviIntro').classList.add('hidden')}
+      function liviIntroClose(){$('liviIntro').classList.add('hidden')}
+      async function liviIntroTripOpen(){const t=loadActiveTrip();if(!t?.token)return false;try{const r=await fetch(API+'/mobility/tracking/'+encodeURIComponent(t.token),{cache:'no-store'});if(!r.ok)return false;const d=await r.json();return !['completed','cancelled','lost'].includes(d.status)}catch(_){return false}}
       function liviIntroTyping(text){const el=$('liviIntroText');el.textContent='';let i=0;const tick=()=>{el.textContent=text.slice(0,i++);if(i<=text.length)setTimeout(tick,28)};tick()}
-      document.addEventListener('DOMContentLoaded',()=>{
-        if(!SHOW_LIVI_INTRO||localStorage.getItem('livre.passenger.introSeen'))return;
+      document.addEventListener('DOMContentLoaded',async()=>{
+        if(!SHOW_LIVI_INTRO)return;
+        if(await liviIntroTripOpen())return;
         $('liviIntro').classList.remove('hidden');
         liviIntroTyping('Hola, soy Livi. Puedo pedirte un viaje hablando, decirte cómo va tu viaje o ayudarte con tu cuenta.');
         $('liviIntroGo').addEventListener('click',liviIntroClose);
