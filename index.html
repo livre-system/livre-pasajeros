@@ -1506,6 +1506,37 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
           return 'Viaje cancelado.';
         }catch(error){return 'No se pudo cancelar el viaje.'}
       }
+      async function liviWalletBalance(){
+        if(!passengerSession?.token)return 'Iniciá sesión para ver tu saldo.';
+        try{const r=await fetch(API+'/passenger/wallet',{headers:authHeaders(),cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)return 'No pudimos leer tu saldo: '+(d.detail||'probá de nuevo');return JSON.stringify({saldo:Number(d.balance||0),moneda:'ARS'})}catch(e){return 'No pudimos leer tu saldo.'}
+      }
+      async function liviTripHistory(){
+        if(!passengerSession?.token)return 'Iniciá sesión para ver tu historial.';
+        try{const r=await fetch(API+'/passenger/trips?limit=10',{headers:authHeaders(),cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)return 'No pudimos leer tu historial: '+(d.detail||'probá de nuevo');
+          const trips=(d.trips||[]).map(t=>({origen:t.origen,destino:t.destino,estado:t.status,servicio:t.service_type_name||'',precio:t.final_fare??t.fare,fecha:t.created_at}));
+          return trips.length?JSON.stringify({viajes:trips}):'Todavía no tenés viajes.';
+        }catch(e){return 'No pudimos leer tu historial.'}
+      }
+      async function liviSendDriverMessage({text}){
+        const token=currentTrackingToken||loadActiveTrip()?.token;
+        if(!token)return 'No tenés un viaje abierto para escribirle al conductor.';
+        const body=String(text||'').trim().slice(0,500);
+        if(!body)return 'Decime qué querés escribirle al conductor.';
+        try{const r=await sendMessageWithRetry(API+'/mobility/tracking/'+encodeURIComponent(token)+'/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body,client_message_id:messageId()})});if(!r.ok)return 'No se pudo enviar el mensaje.';if(currentTrackingToken===token)refreshPassengerMessages(token).catch(()=>{});return 'Mensaje enviado al conductor.'}catch(e){return 'No se pudo enviar el mensaje.'}
+      }
+      function liviSetTheme({mode}){
+        const next=mode==='dark'?'dark':'light';
+        document.documentElement.dataset.theme=next;localStorage.setItem('livre.passenger.theme',next);
+        const tg=document.getElementById('themeToggle');if(tg)tg.textContent=next==='dark'?'☀':'☾';
+        return next==='dark'?'Modo oscuro activado.':'Modo claro activado.';
+      }
+      function liviSetLargeText({enabled}){
+        const on=enabled===true||enabled==='true'||enabled==='on';
+        localStorage.setItem('livre.passenger.textLarge',on?'on':'off');
+        document.documentElement.classList.toggle('text-large',on);
+        const cb=document.getElementById('prefBig');if(cb)cb.checked=on;
+        return on?'Texto grande activado.':'Texto normal activado.';
+      }
       async function liviStart(){
         if(LIVI.conv||LIVI.starting)return;
         if(!passengerSession?.token){liviSet('off','Iniciá sesión para hablar con Livi');return}
@@ -1521,7 +1552,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
             signedUrl:d.signed_url,
             connectionType:'websocket',
             dynamicVariables:d.dynamic_variables||{},
-            clientTools:{get_quote:liviGetQuote,confirm_trip:liviConfirm,trip_status:liviStatus,cancel_trip:liviCancel},
+            clientTools:{get_quote:liviGetQuote,confirm_trip:liviConfirm,trip_status:liviStatus,cancel_trip:liviCancel,get_wallet_balance:liviWalletBalance,get_trip_history:liviTripHistory,send_driver_message:liviSendDriverMessage,set_theme:liviSetTheme,set_large_text:liviSetLargeText},
             onConnect:()=>liviSet('on','Livi escuchando · hablá tranquilo'),
             onDisconnect:()=>{LIVI.conv=null;liviSet('off','Livi inactiva')},
             onError:()=>{LIVI.conv=null;liviSet('off','Se cortó Livi. Tocá para volver a hablar')},
