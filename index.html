@@ -1449,7 +1449,100 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
     }
     window.addEventListener('load',()=>{if(authed())loadPlaceChips()});
     })();
+      /* ===== Livi por voz (manos libres) ===== */
+      const LIVI={conv:null,starting:false};
+      function liviSet(state,text){const b=$('liviButton');if(b){b.dataset.state=state;b.setAttribute('aria-label',text)}const s=$('liviStatus');if(s)s.textContent=text}
+      function liviNorm(v){return String(v||'').trim().toLowerCase()}
+      async function liviQuote(origin,destination){
+        $('origin').value=origin;$('destination').value=destination;
+        const response=await fetch(API+'/mobility/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({origin,destination})});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok)throw Error(data.detail||'No pudimos calcular los servicios');
+        currentQuote={...data,origin,destination,selected_service_type_id:data.service_type_id};
+        $('fare').dataset.value=String(data.fare);
+        renderServiceOptions(data.options);
+        setButton($('requestButton'),'Solicitar viaje',!canSubmitTrip());
+        return data;
+      }
+      async function liviGetQuote({origin,destination}){
+        try{
+          const data=await liviQuote(String(origin||'').trim(),String(destination||'').trim());
+          const options=(data.options||[]).map(o=>({service_type_id:Number(o.service_type_id),name:o.name,price:o.fare,currency:o.currency||'ARS',payment:o.payment_label||''}));
+          return JSON.stringify({options,mensaje:'Leé las opciones y los precios en voz alta y pedí confirmación antes de pedir el viaje.'});
+        }catch(error){return 'No pudimos cotizar: '+error.message}
+      }
+      async function liviConfirm({origin,destination,service_type_id}){
+        try{
+          const o=String(origin||'').trim(),d=String(destination||'').trim();
+          if(!currentQuote||liviNorm(currentQuote.origin)!==liviNorm(o)||liviNorm(currentQuote.destination)!==liviNorm(d)){await liviQuote(o,d)}
+          const id=Number(service_type_id);
+          const option=(currentQuote?.options||[]).find(x=>Number(x.service_type_id)===id);
+          if(!option)return 'Ese servicio no está en la cotización. Cotizá de nuevo y elegí una opción.';
+          currentQuote.selected_service_type_id=id;
+          renderServiceOptions(currentQuote.options);
+          $('requestError').classList.add('hidden');
+          await submitTripRequest();
+          if(!$('requestError').classList.contains('hidden'))return 'No se pudo pedir el viaje: '+$('requestError').textContent;
+          if(id===2)return 'Listo, tu viaje Livre Ahorro quedó creado. Para pagarlo tocá el botón de Mercado Pago que apareció en la pantalla.';
+          return 'Listo, pedí tu viaje. Te aviso cuando un conductor lo acepte.';
+        }catch(error){return 'No se pudo pedir el viaje: '+error.message}
+      }
+      async function liviStatus(){
+        if(!currentTrackingToken){const t=loadActiveTrip();if(!t?.token)return 'No tenés un viaje abierto.';currentTrackingToken=t.token}
+        try{
+          const r=await fetch(API+'/mobility/tracking/'+encodeURIComponent(currentTrackingToken),{cache:'no-store'});
+          if(!r.ok)return 'No pudimos ver el estado del viaje.';
+          const t=await r.json();
+          return JSON.stringify({estado:t.status,conductor:t.driver_name||t.driver?.name||null,minutos_para_llegar:t.eta_minutes??null});
+        }catch(error){return 'No pudimos ver el estado del viaje.'}
+      }
+      async function liviCancel({reason}){
+        if(!currentTrackingToken)return 'No tenés un viaje abierto para cancelar.';
+        try{
+          const r=await fetch(API+'/mobility/tracking/'+encodeURIComponent(currentTrackingToken)+'/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason:String(reason||'Cancelado por voz')}),cache:'no-store'});
+          const d=await r.json().catch(()=>({}));
+          if(!r.ok)return 'No se pudo cancelar: '+(d.detail||'probá de nuevo');
+          clearActiveTrip();resetTrackingView();
+          return 'Viaje cancelado.';
+        }catch(error){return 'No se pudo cancelar el viaje.'}
+      }
+      async function liviStart(){
+        if(LIVI.conv||LIVI.starting)return;
+        if(!passengerSession?.token){liviSet('off','Iniciá sesión para hablar con Livi');return}
+        LIVI.starting=true;liviSet('connecting','Conectando con Livi…');
+        try{
+          const probe=await navigator.mediaDevices.getUserMedia({audio:true});
+          probe.getTracks().forEach(t=>t.stop());
+          const r=await fetch(API+'/passenger/voice/session',{headers:authHeaders(),cache:'no-store'});
+          const d=await r.json().catch(()=>({}));
+          if(!r.ok)throw Error(d.detail||'No pudimos conectar con Livi');
+          const {Conversation}=await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.33.0/+esm');
+          LIVI.conv=await Conversation.startSession({
+            signedUrl:d.signed_url,
+            connectionType:'websocket',
+            dynamicVariables:d.dynamic_variables||{},
+            clientTools:{get_quote:liviGetQuote,confirm_trip:liviConfirm,trip_status:liviStatus,cancel_trip:liviCancel},
+            onConnect:()=>liviSet('on','Livi escuchando · hablá tranquilo'),
+            onDisconnect:()=>{LIVI.conv=null;liviSet('off','Livi inactiva')},
+            onError:()=>{LIVI.conv=null;liviSet('off','Se cortó Livi. Tocá para volver a hablar')},
+            onModeChange:m=>{if(LIVI.conv)liviSet('on',m?.mode==='speaking'?'Livi está hablando…':'Livi escuchando · hablá tranquilo')}
+          });
+        }catch(error){LIVI.conv=null;liviSet('off',error?.message||'No se pudo iniciar Livi')}
+        finally{LIVI.starting=false}
+      }
+      async function liviStop(){const c=LIVI.conv;LIVI.conv=null;try{await c?.endSession()}catch(_){}liviSet('off','Livi inactiva')}
+      document.addEventListener('DOMContentLoaded',()=>{$('liviButton').addEventListener('click',()=>{LIVI.conv?liviStop():liviStart()});liviSet('off','Livi inactiva')});
     })();
+
   </script>
+<button id="liviButton" class="livi-fab" type="button" data-state="off" aria-label="Hablar con Livi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg></button><div class="livi-label" id="liviStatus">Livi inactiva</div>
+<style>
+.livi-fab{position:fixed;right:18px;bottom:88px;z-index:900;width:58px;height:58px;border-radius:50%;border:0;background:#e8003d;color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px #e8003d55;cursor:pointer}
+.livi-fab[data-state="on"]{animation:liviPulse 1.6s infinite}
+.livi-fab[data-state="connecting"]{opacity:.7}
+.livi-label{position:fixed;right:10px;bottom:52px;z-index:900;max-width:200px;font:600 11px Inter,system-ui,sans-serif;color:#0f1923;background:#fff;border:1px solid #f3c6d0;border-radius:8px;padding:4px 8px;text-align:right;display:none}
+.livi-fab[data-state="on"] + .livi-label,.livi-fab[data-state="connecting"] + .livi-label{display:block}
+@keyframes liviPulse{0%{box-shadow:0 0 0 0 #e8003d66}70%{box-shadow:0 0 0 14px #e8003d00}100%{box-shadow:0 0 0 0 #e8003d00}}
+</style>
 </body>
 </html>
