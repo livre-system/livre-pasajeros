@@ -9,4 +9,7 @@ COPY terms.html /usr/share/nginx/html/terms.html
 COPY support.html /usr/share/nginx/html/support.html
 COPY payment.html /usr/share/nginx/html/payment.html
 
+ARG MERCADOPAGO_PUBLIC_KEY=
+RUN sed -i "s|__MERCADOPAGO_PUBLIC_KEY__|${MERCADOPAGO_PUBLIC_KEY}|" /usr/share/nginx/html/index.html
+
 EXPOSE 80
