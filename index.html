@@ -549,6 +549,7 @@
     @media (max-width: 520px) { .app { padding: 20px 12px 38px; } .intro { border-radius: 18px; } .intro h1 { font-size: 40px; } .request-layout { gap: 14px; } .map-panel, #map { min-height: 330px; } }
     @media (prefers-reduced-motion: reduce) { .service-option, .btn { transition: none !important; } }
   .cards-list{display:grid;gap:8px;margin:12px 0}.card-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid rgba(128,128,128,.25);border-radius:12px}.card-remove{background:none;border:0;color:#b00020;cursor:pointer;font:inherit}.cards-add{display:grid;gap:10px;margin-top:12px}.cards-add label{display:grid;gap:4px;font-size:14px}.cards-add input,.cards-add select{padding:10px;border-radius:10px;border:1px solid rgba(128,128,128,.4);font:inherit}.cards-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mp-field{height:42px;border:1px solid rgba(128,128,128,.4);border-radius:10px;padding:8px 10px;box-sizing:border-box}.cards-msg{min-height:1.2em;font-size:14px;margin:0}.cards-empty{opacity:.7}
+.acct-panel{position:fixed;inset:0;z-index:1200;background:#f6f7f9;color:#14171c;overflow:auto;display:flex;flex-direction:column}.acct-panel.hidden{display:none}.acct-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #e5e7eb;background:#fff}.acct-head h2{flex:1;margin:0;font-size:1.15rem}.acct-back{background:none;border:0;font-size:1.8rem;line-height:1;cursor:pointer;color:inherit}.acct-back.hidden{display:none}.acct-body{padding:12px 16px 40px;display:grid;gap:10px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}.acct-group{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin:10px 0 0}.acct-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit;box-sizing:border-box}.acct-row small,.acct-item small,.acct-toggle small{display:block;opacity:.7;margin-top:2px;font-size:.85rem}.acct-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:14px;background:#fff}.acct-btn{border:0;border-radius:999px;padding:10px 16px;background:#e0003c;color:#fff;font:inherit;font-weight:600;cursor:pointer}.acct-btn.ghost{background:transparent;color:#e0003c;border:1px solid #e0003c}.acct-input{width:100%;padding:12px;border-radius:12px;border:1px solid #d1d5db;font:inherit;box-sizing:border-box;background:#fff;color:inherit}.acct-msg{min-height:1.2em;margin:0;font-size:.9rem}.acct-form{display:grid;gap:8px}.acct-toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border:1px solid #e5e7eb;border-radius:14px;background:#fff}.acct-seg{display:flex;gap:6px}.acct-seg button{flex:1;padding:10px;border-radius:999px;border:1px solid #d1d5db;background:#fff;font:inherit;cursor:pointer;color:inherit}.acct-seg button.on{background:#e0003c;border-color:#e0003c;color:#fff}.place-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.place-chip{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer;color:inherit}.place-chip:empty{display:none}html.text-large{font-size:118%}html[data-theme="dark"] .acct-panel{background:#0a111a;color:#eef2f6}html[data-theme="dark"] .acct-head,html[data-theme="dark"] .acct-row,html[data-theme="dark"] .acct-item,html[data-theme="dark"] .acct-toggle,html[data-theme="dark"] .acct-seg button,html[data-theme="dark"] .place-chip,html[data-theme="dark"] .acct-input{background:#121b26;border-color:#26323f;color:#eef2f6}
 </style>
 </head>
 <body>
@@ -565,6 +566,7 @@
       <!-- ── Formulario de solicitud ── -->
       <form id="requestForm" class="panel form-panel" novalidate>
         <div class="panel-heading"><div><h2>Pedí tu viaje</h2><p>Completá los datos para enviar la solicitud.</p></div><span class="step">DATOS DEL VIAJE</span></div>
+        <div id="placeChips" class="place-chips" aria-label="Lugares guardados"></div>
         <div class="field"><label for="origin">PUNTO DE PARTIDA</label><div class="input-wrap"><span class="marker"></span><input id="origin" required minlength="3" autocomplete="street-address"><button id="locatePassenger" class="locate-button" type="button" aria-label="Usar mi ubicación" title="Usar mi ubicación">⌖</button></div></div>
         <div class="field"><label for="destination">DESTINO</label><div class="input-wrap destination"><span class="marker"></span><input id="destination" required minlength="3" autocomplete="street-address"></div></div>
         <div class="field service-field"><label>SERVICIO</label><div id="serviceOptions" class="service-options" aria-live="polite"><span class="service-empty">Completá origen y destino para elegir.</span></div></div>
@@ -630,24 +632,11 @@
   </main>
 
   <footer><a href="./privacy.html">Privacidad</a> · <a href="./terms.html">Términos</a> · <a href="./support.html">Soporte</a></footer>
-  <section id="cardsModal" class="account-modal hidden" aria-label="Mis tarjetas" aria-modal="true" role="dialog">
-    <div class="account-modal-card">
-      <div class="account-modal-head"><div><h2>Mis tarjetas</h2><p>Se guardan en Mercado Pago. Livre no guarda el número completo.</p></div><button id="closeCardsModal" class="modal-close" type="button" aria-label="Cerrar">×</button></div>
-      <div id="cardsList" class="cards-list"></div>
-      <button id="cardsAddToggle" class="btn" type="button">Agregar tarjeta</button>
-      <div id="cardsAddBox" class="cards-add hidden">
-        <form id="cardsForm" novalidate>
-          <label>Número de tarjeta<div id="mpCardNumber" class="mp-field"></div></label>
-          <div class="cards-row"><label>Vencimiento<div id="mpExpiration" class="mp-field"></div></label><label>Código de seguridad<div id="mpSecurity" class="mp-field"></div></label></div>
-          <label>Nombre como figura en la tarjeta<input id="cardHolderName" type="text" autocomplete="cc-name" required></label>
-          <div class="cards-row"><label>Tipo de documento<select id="cardIdType"><option value="DNI">DNI</option></select></label><label>Número de documento<input id="cardIdNumber" inputmode="numeric" required></label></div>
-          <p id="cardsMsg" class="cards-msg" role="status"></p>
-          <button id="cardsSubmit" class="btn" type="submit">Guardar tarjeta</button>
-        </form>
-      </div>
-    </div>
+  <section id="accountPanel" class="acct-panel hidden" role="dialog" aria-modal="true" aria-label="Mi cuenta">
+    <div class="acct-head"><button id="acctBack" class="acct-back hidden" type="button" aria-label="Volver">‹</button><h2 id="acctTitle">Mi cuenta</h2><button id="acctClose" class="modal-close" type="button" aria-label="Cerrar">×</button></div>
+    <div id="acctBody" class="acct-body"></div>
   </section>
-  <script src="https://sdk.mercadopago.com/js/v2"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="./tracking-polling.js?v=passenger-state-v2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="./tracking-polling.js?v=passenger-state-v2"></script>
   <script>
     (() => {
       const API='https://livre-cloud-production.up.railway.app';
@@ -681,7 +670,7 @@
       function loadActiveTrip(){try{return JSON.parse(localStorage.getItem(ACTIVE_TRIP_KEY)||'null')}catch{return null}}
 
       const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
-      function renderAccount(){const bar=$('accountBar');if(passengerSession?.token){bar.innerHTML='<button class="account-trigger" id="openCards" type="button">Mis tarjetas</button> <button class="account-trigger" id="logoutPassenger" type="button">'+escapeHtml(passengerSession.user?.name||passengerSession.user?.email||'Mi cuenta')+' · Salir</button>';return}bar.innerHTML='<button class="account-trigger" id="openAccountModal" type="button">Ingresar</button>';}
+      function renderAccount(){const bar=$('accountBar');if(passengerSession?.token){bar.innerHTML='<button class="account-trigger" id="openAccount" type="button">Mi cuenta</button>';window.loadPlaceChips?.();return}bar.innerHTML='<button class="account-trigger" id="openAccountModal" type="button">Ingresar</button>';}
       function closeAccountModal(){$('accountModal').classList.add('hidden');$('accountError').textContent=''}
       async function syncFirebaseUser(user){const idToken=await user.getIdToken(true);const response=await fetch(API+'/auth/passenger/firebase',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id_token:idToken})});const data=await response.json();if(!response.ok)throw Error(data.detail||'No se pudo validar la sesión');passengerSession={token:data.token,user:data.user};localStorage.setItem(PASSENGER_SESSION_KEY,JSON.stringify(passengerSession));renderAccount();closeAccountModal()}
       async function firebaseLogin(provider){try{await firebaseAuth.signInWithPopup(firebaseProviders[provider]);await syncFirebaseUser(firebaseAuth.currentUser)}catch(error){const message=error.code==='auth/popup-closed-by-user'?'Inicio cancelado':error.code==='auth/operation-not-allowed'?'Apple todavía no está habilitado en Firebase.':(error.message||'No se pudo iniciar sesión');$('accountError').textContent=message}}
@@ -1116,57 +1105,119 @@
 
       // ── Exports para debugging ──
       window.$=$;window.submitTripRequest=submitTripRequest;window.refreshQuote=refreshQuote;window.showTracking=showTracking;window.resetTrackingView=resetTrackingView;window.currentQuote=currentQuote;window.passengerSession=passengerSession;window.renderServiceOptions=renderServiceOptions;
-    })();
-  </script>
-  <script>
-    const MP_PUBLIC_KEY='__MERCADOPAGO_PUBLIC_KEY__';
-    let mpInstance=null, mpFieldsReady=false;
-    function cardsAuthHeaders(json){return {...(json?{'Content-Type':'application/json'}:{}),...authHeaders()};}
-    function cardsMsg(text,isError){const n=document.getElementById('cardsMsg');n.textContent=text||'';n.style.color=isError?'#b00020':'';}
-    function renderCards(cards){const list=document.getElementById('cardsList');if(!cards.length){list.innerHTML='<p class="cards-empty">Todavía no tenés tarjetas guardadas.</p>';return}list.innerHTML=cards.map(c=>'<div class="card-item"><span><strong>'+escapeHtml((c.brand||'Tarjeta').toUpperCase())+'</strong> •••• '+escapeHtml(c.last_four||'????')+(c.expiration_month?' · vence '+String(c.expiration_month).padStart(2,'0')+'/'+String(c.expiration_year||'').slice(-2):'')+(c.is_default?' · principal':'')+'</span><button type="button" class="card-remove" data-card-id="'+c.id+'">Quitar</button></div>').join('');}
-    async function loadCards(){const res=await fetch(API+'/payments/passenger/cards',{headers:cardsAuthHeaders(false)});if(!res.ok)throw Error('No pudimos cargar tus tarjetas');const data=await res.json();renderCards(data.cards||[]);}
-    function ensureMercadoPago(){
-      if(mpFieldsReady)return true;
-      if(!window.MercadoPago||!MP_PUBLIC_KEY||MP_PUBLIC_KEY.startsWith('__'))return false;
-      mpInstance=new MercadoPago(MP_PUBLIC_KEY,{locale:'es-AR'});
-      mpInstance.fields.create('cardNumber',{placeholder:'0000 0000 0000 0000'}).mount('mpCardNumber');
-      mpInstance.fields.create('expirationDate',{placeholder:'MM/AA'}).mount('mpExpiration');
-      mpInstance.fields.create('securityCode',{placeholder:'123'}).mount('mpSecurity');
-      mpFieldsReady=true;return true;
+
+    // ── Cuenta del pasajero ──
+    (function(){
+    const panelEl=()=>document.getElementById('accountPanel');
+    const bodyEl=()=>document.getElementById('acctBody');
+    const stack=[];
+    const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Number(n||0));
+    const when=s=>{try{return new Date(s).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch{return ''}};
+    const statusLabel={searching:'Buscando chofer',assigned:'Chofer asignado',arriving:'Chofer llegando',in_progress:'En viaje',completed:'Completado',cancelled:'Cancelado'};
+    const authed=()=>Boolean(passengerSession?.token);
+    const api=(path,opts={})=>fetch(API+path,{...opts,headers:{...(opts.body?{'Content-Type':'application/json'}:{}),...authHeaders()}}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||'No pudimos completar la acción');return d});
+
+    function go(view){stack.push(view);render()}
+    function back(){stack.pop();render()}
+    function openPanel(){stack.length=0;stack.push('menu');panelEl().classList.remove('hidden');render()}
+    function closePanel(){panelEl().classList.add('hidden');stack.length=0}
+    function render(){
+      document.getElementById('acctBack').classList.toggle('hidden',stack.length<=1);
+      const view=stack[stack.length-1]||'menu';
+      const views={menu:viewMenu,wallet:viewWallet,places:viewPlaces,trips:viewTrips,coupons:viewCoupons,prefs:viewPrefs};
+      (views[view]||viewMenu)();
     }
-    async function submitCard(event){
-      event.preventDefault();
-      if(!ensureMercadoPago()){cardsMsg('Pagos no disponibles en este momento. Probá más tarde.',true);return}
-      const holder=document.getElementById('cardHolderName').value.trim();
-      const idNumber=document.getElementById('cardIdNumber').value.trim();
-      if(!holder||!idNumber){cardsMsg('Completá nombre y documento.',true);return}
-      const btn=document.getElementById('cardsSubmit');btn.disabled=true;cardsMsg('Guardando…');
+    function title(t){document.getElementById('acctTitle').textContent=t}
+
+    function viewMenu(){
+      title('Mi cuenta');
+      const rows=[['wallet','Billetera','Cómo pagás y tus cupones'],['places','Lugares guardados','Casa, trabajo y direcciones frecuentes'],['trips','Historial de viajes','Tus viajes anteriores'],['coupons','Cupones y promociones','Canjeá un código'],['prefs','Preferencias','Apariencia, avisos y accesibilidad']];
+      bodyEl().innerHTML=rows.map(([v,t,d])=>`<button class="acct-row" data-go="${v}"><span><strong>${esc(t)}</strong><small>${esc(d)}</small></span><span aria-hidden="true">›</span></button>`).join('')+
+        `<p class="acct-group">${esc(passengerSession?.user?.name||passengerSession?.user?.email||'')}</p><button class="acct-btn ghost" data-action="logout" type="button">Cerrar sesión</button>`;
+    }
+
+    function viewWallet(){
+      title('Billetera');
+      bodyEl().innerHTML=`<p class="acct-group">Cómo pagás</p>
+        <div class="acct-item"><span><strong>Efectivo</strong><small>Livre Premium: pagás al conductor al terminar el viaje.</small></span></div>
+        <div class="acct-item"><span><strong>Mercado Pago</strong><small>Livre Ahorro: se paga antes de confirmar el viaje.</small></span></div>
+        <p class="acct-group">Descuentos</p>
+        <button class="acct-row" data-go="coupons"><span><strong>Cupones y promociones</strong><small>Canjeá un código para aplicar descuentos.</small></span><span aria-hidden="true">›</span></button>`;
+    }
+
+    async function viewPlaces(){
+      title('Lugares guardados');
+      bodyEl().innerHTML=`<form id="placeForm" class="acct-form"><input id="placeLabel" class="acct-input" placeholder="Nombre (Casa, Trabajo…)" maxlength="30" required><input id="placeAddress" class="acct-input" placeholder="Dirección (calle y número, localidad)" maxlength="200" required><button class="acct-btn" type="submit">Guardar lugar</button><p id="acctMsg" class="acct-msg" role="status"></p></form><div id="placeList" class="acct-form"></div>`;
+      const list=async()=>{const{places}=await api('/passenger/places');document.getElementById('placeList').innerHTML=places.length?places.map(p=>`<div class="acct-item"><span><strong>${esc(p.label)}</strong><small>${esc(p.address)}</small></span><button class="acct-btn ghost" type="button" data-del-place="${p.id}">Quitar</button></div>`).join(''):'<p class="acct-msg">Todavía no guardaste lugares.</p>';loadPlaceChips()};
+      const msg=t=>document.getElementById('acctMsg').textContent=t;
+      document.getElementById('placeForm').addEventListener('submit',async e=>{e.preventDefault();try{await api('/passenger/places',{method:'POST',body:JSON.stringify({label:document.getElementById('placeLabel').value.trim(),address:document.getElementById('placeAddress').value.trim()})});e.target.reset();msg('Lugar guardado');await list()}catch(err){msg(err.message)}});
+      try{await list()}catch(err){document.getElementById('placeList').innerHTML=`<p class="acct-msg">${esc(err.message)}</p>`}
+    }
+
+    async function viewTrips(){
+      title('Historial de viajes');
+      bodyEl().innerHTML='<p class="acct-msg">Cargando…</p>';
       try{
-        const tok=await mpInstance.fields.createCardToken({cardholderName:holder,identificationType:document.getElementById('cardIdType').value,identificationNumber:idNumber});
-        const res=await fetch(API+'/payments/passenger/cards',{method:'POST',headers:cardsAuthHeaders(true),body:JSON.stringify({token:tok.id})});
-        const data=await res.json();
-        if(!res.ok)throw Error(data.detail||'No pudimos guardar la tarjeta');
-        document.getElementById('cardsForm').reset();
-        document.getElementById('cardsAddBox').classList.add('hidden');
-        document.getElementById('cardsAddToggle').classList.remove('hidden');
-        cardsMsg('Tarjeta guardada.');
-        await loadCards();
-      }catch(err){console.error('[cards] error',err);const detail=err?.message||err?.cause?.[0]?.description||(Array.isArray(err)&&err[0]?.message)||(typeof err==='object'?JSON.stringify(err):String(err));cardsMsg('No pudimos guardar la tarjeta: '+detail,true)}
-      finally{btn.disabled=false}
+        const{trips}=await api('/passenger/trips');
+        bodyEl().innerHTML=trips.length?trips.map(t=>`<div class="acct-item"><span><strong>${esc(t.origen)} → ${esc(t.destino)}</strong><small>${esc(when(t.created_at))} · ${esc(statusLabel[t.status]||t.status)} · ${esc(t.service_type_name||'')}</small></span><strong>${money(t.final_fare??t.fare)}</strong></div>`).join(''):'<p class="acct-msg">Todavía no tenés viajes.</p>';
+      }catch(err){bodyEl().innerHTML=`<p class="acct-msg">${esc(err.message)}</p>`}
     }
-    document.getElementById('cardsForm').addEventListener('submit',submitCard);
-    document.addEventListener('click',async event=>{
-      const t=event.target;
-      if(t.id==='openCards'){if(!passengerSession?.token)return;document.getElementById('cardsModal').classList.remove('hidden');cardsMsg('');try{await loadCards()}catch(e){cardsMsg(e.message,true)}return}
-      if(t.id==='closeCardsModal'||t.id==='cardsModal'){document.getElementById('cardsModal').classList.add('hidden');return}
-      if(t.id==='cardsAddToggle'){document.getElementById('cardsAddBox').classList.remove('hidden');t.classList.add('hidden');if(!ensureMercadoPago())cardsMsg('Pagos no disponibles en este momento.',true);return}
-      if(t.classList.contains('card-remove')){
-        if(!confirm('¿Quitar esta tarjeta?'))return;
-        t.disabled=true;
-        try{const res=await fetch(API+'/payments/passenger/cards/'+t.dataset.cardId,{method:'DELETE',headers:cardsAuthHeaders(false)});if(!res.ok)throw Error('No pudimos quitar la tarjeta');await loadCards()}
-        catch(e){cardsMsg(e.message,true)}
+
+    async function viewCoupons(){
+      title('Cupones y promociones');
+      bodyEl().innerHTML=`<form id="couponForm" class="acct-form"><input id="couponCode" class="acct-input" placeholder="Código del cupón" maxlength="32" autocapitalize="characters" required><button class="acct-btn" type="submit">Canjear</button><p id="acctMsg" class="acct-msg" role="status"></p></form><div id="couponBody" class="acct-form"></div>`;
+      const render2=async()=>{const d=await api('/passenger/coupons');const promos=(d.promotions||[]).map(c=>`<div class="acct-item"><span><strong>${esc(c.code)}</strong><small>${esc(c.description||'')}</small></span></div>`).join('')||'<p class="acct-msg">No hay promociones activas.</p>';const red=(d.redeemed||[]).map(c=>`<div class="acct-item"><span><strong>${esc(c.code)}</strong><small>Canjeado · ${esc(c.description||'')}</small></span></div>`).join('');document.getElementById('couponBody').innerHTML=`<p class="acct-group">Promociones</p>${promos}${red?`<p class="acct-group">Canjeados</p>${red}`:''}`};
+      document.getElementById('couponForm').addEventListener('submit',async e=>{e.preventDefault();const msg=t=>document.getElementById('acctMsg').textContent=t;try{const d=await api('/passenger/coupons/redeem',{method:'POST',body:JSON.stringify({code:document.getElementById('couponCode').value.trim()})});e.target.reset();msg('Cupón canjeado: '+(d.description||d.code));await render2()}catch(err){msg(err.message)}});
+      try{await render2()}catch(err){document.getElementById('couponBody').innerHTML=`<p class="acct-msg">${esc(err.message)}</p>`}
+    }
+
+    function viewPrefs(){
+      title('Preferencias');
+      const notif=localStorage.getItem('livre.passenger.notifications')==='on';
+      const theme=document.documentElement.dataset.theme==='dark'?'dark':'light';
+      const big=localStorage.getItem('livre.passenger.textLarge')==='on';
+      bodyEl().innerHTML=`<p class="acct-group">Apariencia</p>
+        <div class="acct-toggle"><span><strong>Tema</strong><small>Claro u oscuro</small></span><div class="acct-seg"><button type="button" data-theme-set="light" class="${theme==='light'?'on':''}">Claro</button><button type="button" data-theme-set="dark" class="${theme==='dark'?'on':''}">Oscuro</button></div></div>
+        <p class="acct-group">Accesibilidad</p>
+        <label class="acct-toggle"><span><strong>Texto grande</strong><small>Agranda los textos de toda la app</small></span><input type="checkbox" id="prefBig" ${big?'checked':''}></label>
+        <p class="acct-group">Avisos</p>
+        <label class="acct-toggle"><span><strong>Avisos del viaje</strong><small>Te avisamos cuando cambia el estado de tu viaje</small></span><input type="checkbox" id="prefNotif" ${notif?'checked':''}></label>`;
+    }
+
+    async function loadPlaceChips(){
+      const box=document.getElementById('placeChips');
+      if(!box)return;
+      if(!authed()){box.innerHTML='';return}
+      try{const{places}=await api('/passenger/places');box.innerHTML=places.map(p=>`<button type="button" class="place-chip" data-place-fill="${esc(p.address)}">${esc(p.label)}</button>`).join('')}catch{box.innerHTML=''}
+    }
+    let lastField='destination';
+    ['origin','destination'].forEach(id=>document.getElementById(id).addEventListener('focus',()=>{lastField=id}));
+
+    document.addEventListener('click',async e=>{
+      const t=e.target;
+      if(t.id==='openAccount'){openPanel();return}
+      if(t.id==='acctClose'){closePanel();return}
+      if(t.id==='acctBack'){back();return}
+      const go2=t.closest('[data-go]');if(go2){go(go2.dataset.go);return}
+      const th=t.closest('[data-theme-set]');if(th){const next=th.dataset.themeSet;document.documentElement.dataset.theme=next;localStorage.setItem('livre.passenger.theme',next);document.getElementById('themeToggle').textContent=next==='dark'?'☀':'☾';render();return}
+      const del=t.closest('[data-del-place]');if(del){try{await api('/passenger/places/'+del.dataset.delPlace,{method:'DELETE'});viewPlaces()}catch(err){alert(err.message)}return}
+      const fill=t.closest('[data-place-fill]');if(fill){const el=document.getElementById(lastField);el.value=fill.dataset.placeFill;el.dispatchEvent(new Event('input',{bubbles:true}));return}
+      if(t.dataset.action==='logout'){firebaseAuth.signOut().catch(()=>{});passengerSession=null;localStorage.removeItem(PASSENGER_SESSION_KEY);resetTrackingView();renderAccount();closePanel();return}
+    });
+    document.addEventListener('change',async e=>{
+      const t=e.target;
+      if(t.id==='prefBig'){localStorage.setItem('livre.passenger.textLarge',t.checked?'on':'off');document.documentElement.classList.toggle('text-large',t.checked);return}
+      if(t.id==='prefNotif'){
+        localStorage.setItem('livre.passenger.notifications',t.checked?'on':'off');
+        if(t.checked&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch{}}
       }
     });
+    if(localStorage.getItem('livre.passenger.textLarge')==='on')document.documentElement.classList.add('text-large');
+    window.loadPlaceChips=loadPlaceChips;
+    window.addEventListener('load',()=>{if(authed())loadPlaceChips()});
+    })();
+    })();
   </script>
 </body>
 </html>
