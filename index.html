@@ -1151,7 +1151,7 @@
         document.getElementById('cardsAddToggle').classList.remove('hidden');
         cardsMsg('Tarjeta guardada.');
         await loadCards();
-      }catch(err){cardsMsg(err.message||'No pudimos guardar la tarjeta',true)}
+      }catch(err){console.error('[cards] error',err);const detail=err?.message||err?.cause?.[0]?.description||(Array.isArray(err)&&err[0]?.message)||(typeof err==='object'?JSON.stringify(err):String(err));cardsMsg('No pudimos guardar la tarjeta: '+detail,true)}
       finally{btn.disabled=false}
     }
     document.getElementById('cardsForm').addEventListener('submit',submitCard);
