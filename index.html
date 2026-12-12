@@ -997,8 +997,8 @@
               window.location.reload();
               return;
             }
-            if(!payment.payment_url)throw Error('Mercado Pago no devolvió un link válido');
-            if(window.livreShowPayPopup)window.livreShowPayPopup(payment,origin,destination);else window.location.assign(payment.payment_url);
+            if(payment.needs_payment){if(window.livreShowPayPopup)window.livreShowPayPopup(payment,origin,destination);return}
+            throw Error('No pudimos completar el pago');
           }catch(error){
             $('inlineTrackNotice').textContent=error.message;
             setButton(mpBtn,'Abonar con Mercado Pago',false);
@@ -1318,29 +1318,62 @@
         try{const w=await api('/passenger/wallet');if(Number(w.balance)>startBalance){onDone(w.balance);return}}catch(e){}
       }
     };
-    window.livreShowPayPopup=function(payment,origin,destination){
+    window.livreShowPayPopup=function(info,origin,destination){
       document.getElementById('payPopBackdrop')?.remove();
-      const balance=Number(payment.wallet_balance_before||0), applied=Number(payment.wallet_applied||0), toPay=Number(payment.amount_to_pay||0);
+      let balance=Number(info.wallet_balance||0);
+      const price=Number(info.price||0);
       const box=document.createElement('div');
       box.id='payPopBackdrop';box.className='pay-pop-backdrop';
-      box.innerHTML=`<div class="pay-pop" role="dialog" aria-modal="true" aria-label="Pagar el viaje">
-        <div class="wallet-card small"><div class="wallet-top"><span class="wallet-brand">livre</span><span class="wallet-tag">Ahorro</span></div><div><small>Tu saldo</small><strong>${money2(balance)}</strong></div></div>
-        <p class="pay-pop-text">${applied>0?`Usamos ${money2(applied)} de tu saldo. `:''}Te falta pagar <strong>${money2(toPay)}</strong> para confirmar el viaje.</p>
-        <button id="payPopGo" class="acct-btn" type="button">Pagar ${money2(toPay)} con Mercado Pago</button>
-        <button id="payPopLater" class="acct-btn ghost" type="button">Ahora no</button>
-        <p id="payPopMsg" class="acct-msg" role="status"></p></div>`;
+      box.innerHTML=`<div class="pay-pop" role="dialog" aria-modal="true" aria-label="Billetera">
+        <div class="wallet-card small"><div class="wallet-top"><span class="wallet-brand">livre</span><span class="wallet-tag">Billetera</span></div><div><small>Tu saldo</small><strong id="ppBalance"></strong></div></div>
+        <p class="pay-pop-text" id="ppText"></p>
+        <button id="ppPayMp" class="acct-btn" type="button"></button>
+        <p class="acct-group">Cargar saldo</p>
+        <div class="chips-row"><button type="button" class="place-chip" data-pp-amount="5000">$5.000</button><button type="button" class="place-chip" data-pp-amount="10000">$10.000</button><button type="button" class="place-chip" data-pp-amount="20000">$20.000</button></div>
+        <input id="ppAmount" class="acct-input" inputmode="numeric" placeholder="Otro importe (entre $1.000 y $500.000)">
+        <button id="ppLoad" class="acct-btn ghost" type="button">Cargar saldo</button>
+        <button id="ppLater" class="acct-btn ghost" type="button">Ahora no</button>
+        <p id="ppMsg" class="acct-msg" role="status"></p></div>`;
       document.body.appendChild(box);
-      const msg=t=>{const n=document.getElementById('payPopMsg');if(n)n.textContent=t};
-      document.getElementById('payPopLater').onclick=()=>box.remove();
-      document.getElementById('payPopGo').onclick=()=>{
-        if(!window.livreCheckout(payment.preference_id)){msg('Pagos no disponibles en este momento.');return}
-        msg('Completá el pago en la ventana de Mercado Pago. Confirmamos el viaje en cuanto se apruebe.');
-        window.livreWaitPayment(payment.reference,done=>{
-          const token=done.tracking_url?new URL(done.tracking_url).searchParams.get('token'):null;
-          if(token)saveActiveTrip(token,origin,destination);
-          box.remove();window.location.reload();
-        },status=>{msg(status==='timeout'?'Todavía no recibimos el pago. Si ya pagaste, esperá un momento y recargá.':'El pago no se completó. Podés intentar de nuevo.')});
+      const q=id=>document.getElementById(id);
+      const msg=t=>{q('ppMsg').textContent=t||''};
+      const render=()=>{
+        q('ppBalance').textContent=money2(balance);
+        const missing=Math.max(0,price-balance);
+        q('ppText').textContent=missing>0?`El viaje cuesta ${money2(price)}. Te faltan ${money2(missing)}.`:`El viaje cuesta ${money2(price)}.`;
+        q('ppPayMp').textContent=`Pagar el viaje con Mercado Pago (${money2(price)})`;
       };
+      const finish=done=>{const token=done.tracking_url?new URL(done.tracking_url).searchParams.get('token'):null;if(token)saveActiveTrip(token,origin,destination);box.remove();window.location.reload()};
+      const retryWallet=async()=>{
+        try{
+          const d=await api('/payments/passenger/wallet-pay',{method:'POST',body:JSON.stringify({origin,destination,service_type_id:2,mode:'auto'})});
+          if(d.trip_id&&d.tracking_url){finish(d);return}
+          balance=Number(d.wallet_balance??balance);render();msg('Todavía te falta saldo para el viaje.');
+        }catch(e){msg(e.message)}
+      };
+      q('ppPayMp').onclick=async()=>{
+        msg('Abriendo Mercado Pago…');
+        try{
+          const d=await api('/payments/passenger/wallet-pay',{method:'POST',body:JSON.stringify({origin,destination,service_type_id:2,mode:'mp'})});
+          if(!window.livreCheckout(d.preference_id)){msg('Pagos no disponibles en este momento.');return}
+          msg('Completá el pago en la ventana de Mercado Pago. Confirmamos el viaje en cuanto se apruebe.');
+          window.livreWaitPayment(d.reference,finish,st=>msg(st==='timeout'?'Todavía no recibimos el pago. Si ya pagaste, esperá un momento y recargá.':'El pago no se completó. Podés intentar de nuevo.'));
+        }catch(e){msg(e.message)}
+      };
+      const loadAmount=async amount=>{
+        if(!amount||amount<1000||amount>500000){msg('Ingresá un importe entre $1.000 y $500.000.');return}
+        msg('Abriendo Mercado Pago…');
+        try{
+          const d=await api('/passenger/wallet/deposits',{method:'POST',body:JSON.stringify({amount})});
+          if(!window.livreCheckout(d.preference_id)){msg('Pagos no disponibles en este momento.');return}
+          msg('Completá la carga en la ventana de Mercado Pago. Después usamos el saldo para el viaje.');
+          window.livreWaitBalance(balance,()=>{msg('Saldo cargado');retryWallet()});
+        }catch(e){msg(e.message)}
+      };
+      box.querySelectorAll('[data-pp-amount]').forEach(b=>b.onclick=()=>{q('ppAmount').value=b.dataset.ppAmount});
+      q('ppLoad').onclick=()=>loadAmount(Number((q('ppAmount').value||'').replace(/\./g,'').replace(',','.')));
+      q('ppLater').onclick=()=>box.remove();
+      render();
     };
     window.loadPlaceChips=loadPlaceChips;
     const walletReturn=new URLSearchParams(location.search).get('wallet');
