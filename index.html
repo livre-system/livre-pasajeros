@@ -1226,7 +1226,7 @@
           const d=await api('/payments/passenger/wallet/charge-card',{method:'POST',body:JSON.stringify({amount,token:token.id})});
           if(d.status==='approved'){document.getElementById('walletBalance').textContent=money2(d.balance);walletMsg('Saldo cargado: '+money2(amount));document.getElementById('walletAmount').value='';return}
           const motivos={cc_rejected_insufficient_amount:'La tarjeta no tiene fondos suficientes para ese monto.',cc_rejected_bad_filled_security_code:'El código de seguridad no es correcto.',cc_rejected_high_risk:'Mercado Pago no aprobó el cobro. Probá con otra tarjeta.',cc_rejected_call_for_authorize:'Tenés que autorizar el pago con tu banco.'};
-          walletMsg(motivos[d.status_detail]||'No se pudo cobrar la tarjeta. Probá con otra tarjeta o con Mercado Pago.',true);
+          walletMsg((motivos[d.status_detail]||'No se pudo cobrar la tarjeta. Probá con otra tarjeta o con Mercado Pago.')+(d.status_detail?' (Código: '+d.status_detail+')':''),true);
         }catch(err){walletMsg(err.message||'No se pudo cobrar la tarjeta',true)}
       };
       document.querySelectorAll('[data-wallet-amount]').forEach(b=>b.onclick=()=>{document.getElementById('walletAmount').value=b.dataset.walletAmount});
