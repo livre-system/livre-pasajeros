@@ -1197,7 +1197,7 @@
       const walletAmountValue=()=>Number((document.getElementById('walletAmount').value||'').replace(/\./g,'').replace(',','.'));
       document.getElementById('walletPayMp').onclick=async()=>{
         const amount=walletAmountValue();
-        if(!amount||amount<1000||amount>500000){walletMsg('Ingresá un monto entre $1.000 y $500.000.',true);return}
+        if(!amount||amount<1||amount>500000){walletMsg('Ingresá un monto entre $1 y $500.000.',true);return}
         walletMsg('Abriendo Mercado Pago…');
         try{
           const d=await api('/passenger/wallet/deposits',{method:'POST',body:JSON.stringify({amount})});
@@ -1216,7 +1216,7 @@
       const payWithSavedCard=async()=>{
         const amount=walletAmountValue();
         const cardId=document.getElementById('walletCard').value;
-        if(!amount||amount<1000||amount>500000){walletMsg('Ingresá un monto entre $1.000 y $500.000.',true);return}
+        if(!amount||amount<1||amount>500000){walletMsg('Ingresá un monto entre $1 y $500.000.',true);return}
         if(!cardId){walletMsg('Agregá una tarjeta primero.',true);return}
         if(!window.__mpCvv)mountWalletCvv();
         if(!window.__mpCvv){walletMsg('Pagos no disponibles en este momento.',true);return}
@@ -1401,7 +1401,7 @@
         }catch(e){msg(e.message)}
       };
       const loadAmount=async amount=>{
-        if(!amount||amount<1000||amount>500000){msg('Ingresá un importe entre $1.000 y $500.000.');return}
+        if(!amount||amount<1||amount>500000){msg('Ingresá un importe entre $1 y $500.000.');return}
         msg('Abriendo Mercado Pago…');
         try{
           const d=await api('/passenger/wallet/deposits',{method:'POST',body:JSON.stringify({amount})});
