@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101820">
   <meta name="description" content="Seguimiento seguro de viajes Livre en Bahía Blanca">
@@ -87,7 +90,7 @@
     html[data-theme="dark"] .app-header { background: #0a111a; box-shadow: 0 1px 0 #ffffff08, 0 4px 20px #00000040 }
 
     .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; font-size: 20px; letter-spacing: -.04em }
-    .brand-mark { display: block; height: 30px; max-width: 108px; object-fit: contain; filter: drop-shadow(0 2px 8px #e8003d30) }
+    .brand-mark { display: block; height: 40px; max-width: 150px; object-fit: contain; filter: drop-shadow(0 2px 8px #e8003d30) }
     .header-meta { display: flex; align-items: center; gap: 12px; color: #9fb0ba; font-size: 12px }
     .city-pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #ffffff1e; border-radius: 999px; padding: 6px 11px }
     .city-pill i { width: 7px; height: 7px; border-radius: 50%; background: #3ecb9b; box-shadow: 0 0 0 3px #3ecb9b22 }
@@ -412,7 +415,7 @@
     /* ── Responsive mobile ── */
     @media (max-width: 700px) {
       .app-header { height: 62px; padding: 0 16px }
-      .brand-mark { height: 27px; max-width: 88px }
+      .brand-mark { height: 36px; max-width: 120px }
       .header-meta { display: none }
       .account-trigger { height: 44px; min-width: 44px }
       .theme-toggle { height: 44px; width: 44px }
@@ -488,7 +491,7 @@
       .header-actions { gap: 4px }
       .account-trigger { max-width:44px; overflow:hidden; white-space:nowrap; font-size:0 }
       .account-trigger::first-letter { font-size:1rem }
-      .brand-mark { max-width:76px }
+      .brand-mark { height: 34px; max-width: 110px }
       .header-meta { display: none }
       .intro h1 { font-size: 34px }
       .form-panel { padding: 15px }
@@ -533,7 +536,6 @@
 
     .app-header { background: linear-gradient(110deg,#101820 0%,#101820 68%,#e8003d 150%); }
     .intro { position: relative; padding: 22px 26px 26px; border-radius: 24px; background: linear-gradient(125deg,#fff 0%,#fff 55%,#eaf8f8 100%); box-shadow: 0 12px 32px #0f192310; overflow: hidden; }
-    .intro::after { content: 'LIVRE  /  MOVILIDAD EN VIVO'; position: absolute; right: 24px; top: 24px; color: var(--teal); font-size: 10px; font-weight: 800; letter-spacing: .13em; }
     .intro h1 { font-size: clamp(38px,5vw,64px); }
     .request-layout { grid-template-columns: minmax(380px, .8fr) minmax(0, 1.2fr); gap: 24px; }
     .form-panel { border-top: 4px solid var(--brand); padding: 28px; }
@@ -552,17 +554,18 @@
 .acct-panel{position:fixed;inset:0;z-index:1200;background:#f6f7f9;color:#14171c;overflow:auto;display:flex;flex-direction:column}.acct-panel.hidden{display:none}.acct-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #e5e7eb;background:#fff}.acct-head h2{flex:1;margin:0;font-size:1.15rem}.acct-back{background:none;border:0;font-size:1.8rem;line-height:1;cursor:pointer;color:inherit}.acct-back.hidden{display:none}.acct-body{padding:12px 16px 40px;display:grid;gap:10px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}.acct-group{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin:10px 0 0}.acct-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit;box-sizing:border-box}.acct-row small,.acct-item small,.acct-toggle small{display:block;opacity:.7;margin-top:2px;font-size:.85rem}.acct-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:14px;background:#fff}.acct-btn{border:0;border-radius:999px;padding:10px 16px;background:#e0003c;color:#fff;font:inherit;font-weight:600;cursor:pointer}.acct-btn.ghost{background:transparent;color:#e0003c;border:1px solid #e0003c}.acct-input{width:100%;padding:12px;border-radius:12px;border:1px solid #d1d5db;font:inherit;box-sizing:border-box;background:#fff;color:inherit}.acct-msg{min-height:1.2em;margin:0;font-size:.9rem}.acct-form{display:grid;gap:8px}.acct-toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border:1px solid #e5e7eb;border-radius:14px;background:#fff}.acct-seg{display:flex;gap:6px}.acct-seg button{flex:1;padding:10px;border-radius:999px;border:1px solid #d1d5db;background:#fff;font:inherit;cursor:pointer;color:inherit}.acct-seg button.on{background:#e0003c;border-color:#e0003c;color:#fff}.place-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.place-chip{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer;color:inherit}.place-chip:empty{display:none}html.text-large{font-size:118%}html[data-theme="dark"] .acct-panel{background:#0a111a;color:#eef2f6}html[data-theme="dark"] .acct-head,html[data-theme="dark"] .acct-row,html[data-theme="dark"] .acct-item,html[data-theme="dark"] .acct-toggle,html[data-theme="dark"] .acct-seg button,html[data-theme="dark"] .place-chip,html[data-theme="dark"] .acct-input{background:#121b26;border-color:#26323f;color:#eef2f6}
 .wallet-card{border-radius:22px;padding:20px 22px;background:linear-gradient(135deg,#ff3d6e 0%,#e0003c 45%,#7a0020 100%);color:#fff;box-shadow:0 18px 36px #e0003c40;display:grid;gap:26px;min-height:150px;box-sizing:border-box}.wallet-top{display:flex;justify-content:space-between;align-items:center}.wallet-brand{font-weight:800;letter-spacing:.04em;font-size:1.1rem}.wallet-tag{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;border:1px solid #ffffff80;border-radius:999px;padding:3px 10px}.wallet-card small{display:block;opacity:.8}.wallet-card strong{font-size:1.4rem}.pay-ico{width:42px;height:42px;border-radius:12px;background:#fde8ee;color:#e0003c;display:grid;place-items:center;font-weight:800;flex:none;font-size:.9rem}html[data-theme="dark"] .pay-ico{background:#3a0d18;color:#ff5278}.chips-row{display:flex;gap:8px;flex-wrap:wrap}.wallet-load{margin-top:14px;border:0;border-radius:999px;padding:10px 16px;background:#fff;color:#e0003c;font:inherit;font-weight:700;cursor:pointer}.acct-label{display:grid;gap:6px;font-size:.9rem}.acct-body .hidden{display:none!important}.pay-pop-backdrop{position:fixed;inset:0;background:#0008;z-index:1400;display:flex;align-items:center;justify-content:center;padding:16px}.pay-pop{background:#fff;color:#14171c;border-radius:20px;padding:18px;width:100%;max-width:380px;display:grid;gap:12px;box-sizing:border-box}html[data-theme="dark"] .pay-pop{background:#121b26;color:#eef2f6}.pay-pop-text{margin:0;font-size:.95rem}.wallet-card.small{min-height:0;gap:12px;padding:16px}.wallet-card.small strong{font-size:1.2rem}.pay-row{justify-content:flex-start!important}.pay-row>span:last-child{text-align:left}.acct-sep{border:0;border-top:1px solid #d1d5db;margin:18px 0 6px;width:100%}#walletLoadForm{margin:14px 0 22px}#cardsList{margin:14px 0 18px}#cardAddToggle{margin-bottom:22px}.acct-body .acct-msg{margin:8px 0}html[data-theme="dark"] .acct-sep{border-top-color:#26323f}
 /* Look Operaciones: encabezado claro, botones negros en mayúscula, tarjetas con borde suave */
-.app-header{background:#fff!important;color:#0f1923;border-bottom:1px solid #e4e9ec;box-shadow:none!important}
-html[data-theme="dark"] .app-header{background:#fff!important}
-.app-header .theme-toggle,.account-trigger{background:#0f1923!important;color:#fff!important;border:0!important;border-radius:10px!important;font-size:12px!important;font-weight:700!important;letter-spacing:.04em;text-transform:uppercase;box-shadow:none!important}
-.account-trigger{height:36px;padding:0 14px}
 .intro{border:1px solid #f3c6d0!important;border-radius:14px!important;box-shadow:0 2px 8px #0f19230a!important;background:#fff!important}
 .intro .eyebrow{display:inline-block;padding:4px 12px;border-radius:999px;background:#fff0f3;color:#e8003d;font-size:11px;letter-spacing:.12em}
 .intro h1{font-weight:800;letter-spacing:-.02em}
 .request-layout .panel,.request-layout>section,.request-layout>div{border-radius:14px}
 .map-panel,#tripStatusPanel,.tracking-card{border-radius:14px!important;border:1px solid #f3c6d0!important;box-shadow:0 2px 8px #0f19230a!important}
 .btn.livre-button-primary{background:#e8003d!important;border-radius:10px!important;text-transform:uppercase;letter-spacing:.04em;font-size:14px;font-weight:700;box-shadow:none!important}
-.field label,.form-label,.field>span{text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:700;color:#64737d}
+.field label,.form-label,.field>span{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;font-weight:600;color:#64737d}
+.panel-heading .step{font-size:10.5px;font-weight:500;letter-spacing:.08em;color:#64737d}
+.panel-heading h2{font-weight:700;font-size:17px}
+.panel-heading p{font-weight:400;font-size:12.5px}
+.intro h1{font-weight:700}
+.btn.livre-button-primary{font-weight:600!important;font-size:13px!important;letter-spacing:.06em!important}
 </style>
 </head>
 <body>
@@ -574,7 +577,7 @@ html[data-theme="dark"] .app-header{background:#fff!important}
   </section>
 
   <main id="requestView" class="app">
-    <section class="intro"><div><p class="eyebrow">Movilidad simple</p><h1>Tu próximo viaje,<br>sin vueltas.</h1><p>Elegí tu recorrido y recibí el seguimiento en tiempo real desde Livre.</p></div></section>
+    <section class="intro"><div><p class="eyebrow">Viajar libre</p><h1>Tu próximo viaje,<br>sin vueltas.</h1><p>Elegí tu recorrido y recibí el seguimiento en tiempo real desde Livre.</p></div></section>
     <div class="request-layout">
       <!-- ── Formulario de solicitud ── -->
       <form id="requestForm" class="panel form-panel" novalidate>
