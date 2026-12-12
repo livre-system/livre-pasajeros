@@ -1537,6 +1537,42 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         const cb=document.getElementById('prefBig');if(cb)cb.checked=on;
         return on?'Texto grande activado.':'Texto normal activado.';
       }
+      async function liviPlaces(){
+        if(!passengerSession?.token)return 'Iniciá sesión para ver tus lugares.';
+        try{const r=await fetch(API+'/passenger/places',{headers:authHeaders(),cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)return 'No pudimos leer tus lugares: '+(d.detail||'probá de nuevo');const places=(d.places||[]).map(p=>({nombre:p.label,direccion:p.address}));return places.length?JSON.stringify({lugares:places}):'Todavía no guardaste lugares.'}catch(e){return 'No pudimos leer tus lugares.'}
+      }
+      async function liviAddPlace({label,address}){
+        if(!passengerSession?.token)return 'Iniciá sesión para guardar lugares.';
+        const l=String(label||'').trim(),a=String(address||'').trim();
+        if(l.length<2||a.length<3)return 'Necesito un nombre y una dirección para guardar el lugar.';
+        try{const r=await fetch(API+'/passenger/places',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({label:l,address:a})});const d=await r.json().catch(()=>({}));if(!r.ok)return 'No se pudo guardar: '+(d.detail||'probá de nuevo');return 'Guardé el lugar '+l+'.'}catch(e){return 'No se pudo guardar el lugar.'}
+      }
+      async function liviRemovePlace({label}){
+        if(!passengerSession?.token)return 'Iniciá sesión para quitar lugares.';
+        try{const r=await fetch(API+'/passenger/places',{headers:authHeaders(),cache:'no-store'});const d=await r.json().catch(()=>({}));const found=(d.places||[]).filter(p=>liviNorm(p.label)===liviNorm(label));if(!found.length)return 'No encontré un lugar guardado con ese nombre.';if(found.length>1)return 'Hay más de un lugar con ese nombre. Decime cuál querés quitar.';const del=await fetch(API+'/passenger/places/'+encodeURIComponent(found[0].id),{method:'DELETE',headers:authHeaders()});if(!del.ok)return 'No se pudo quitar el lugar.';return 'Quité el lugar '+found[0].label+'.'}catch(e){return 'No se pudo quitar el lugar.'}
+      }
+      async function liviCoupons(){
+        if(!passengerSession?.token)return 'Iniciá sesión para ver tus cupones.';
+        try{const r=await fetch(API+'/passenger/coupons',{headers:authHeaders(),cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)return 'No pudimos leer tus cupones: '+(d.detail||'probá de nuevo');return JSON.stringify({promociones:(d.promotions||[]).map(c=>({codigo:c.code,descripcion:c.description||''})),canjeados:(d.redeemed||[]).map(c=>({codigo:c.code,descripcion:c.description||''}))})}catch(e){return 'No pudimos leer tus cupones.'}
+      }
+      async function liviRedeemCoupon({code}){
+        if(!passengerSession?.token)return 'Iniciá sesión para canjear cupones.';
+        try{const r=await fetch(API+'/passenger/coupons/redeem',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({code:String(code||'').trim()})});const d=await r.json().catch(()=>({}));if(!r.ok)return 'No se pudo canjear: '+(d.detail||'probá de nuevo');return 'Cupón canjeado: '+(d.description||d.code||'listo')}catch(e){return 'No se pudo canjear el cupón.'}
+      }
+      function liviSetNotifications({enabled}){
+        const on=enabled===true||enabled==='true'||enabled==='on';
+        localStorage.setItem('livre.passenger.notifications',on?'on':'off');
+        const cb=document.getElementById('prefNotif');if(cb)cb.checked=on;
+        if(on&&'Notification' in window&&Notification.permission==='default'){Notification.requestPermission().catch(()=>{})}
+        return on?'Avisos activados.':'Avisos desactivados.';
+      }
+      function liviLogout(){
+        try{firebaseAuth.signOut().catch(()=>{})}catch(_){}
+        passengerSession=null;localStorage.removeItem(PASSENGER_SESSION_KEY);
+        resetTrackingView();renderAccount();
+        if(typeof closePanel==='function')closePanel();
+        return 'Cerré tu sesión.';
+      }
       async function liviStart(){
         if(LIVI.conv||LIVI.starting)return;
         if(!passengerSession?.token){liviSet('off','Iniciá sesión para hablar con Livi');return}
@@ -1552,7 +1588,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
             signedUrl:d.signed_url,
             connectionType:'websocket',
             dynamicVariables:d.dynamic_variables||{},
-            clientTools:{get_quote:liviGetQuote,confirm_trip:liviConfirm,trip_status:liviStatus,cancel_trip:liviCancel,get_wallet_balance:liviWalletBalance,get_trip_history:liviTripHistory,send_driver_message:liviSendDriverMessage,set_theme:liviSetTheme,set_large_text:liviSetLargeText},
+            clientTools:{get_quote:liviGetQuote,confirm_trip:liviConfirm,trip_status:liviStatus,cancel_trip:liviCancel,get_wallet_balance:liviWalletBalance,get_trip_history:liviTripHistory,send_driver_message:liviSendDriverMessage,set_theme:liviSetTheme,set_large_text:liviSetLargeText,list_places:liviPlaces,add_place:liviAddPlace,remove_place:liviRemovePlace,list_coupons:liviCoupons,redeem_coupon:liviRedeemCoupon,set_notifications:liviSetNotifications,log_out:liviLogout},
             onConnect:()=>liviSet('on','Livi escuchando · hablá tranquilo'),
             onDisconnect:()=>{LIVI.conv=null;liviSet('off','Livi inactiva')},
             onError:()=>{LIVI.conv=null;liviSet('off','Se cortó Livi. Tocá para volver a hablar')},
