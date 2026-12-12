@@ -1208,6 +1208,12 @@
         }catch(err){walletMsg(err.message,true)}
       };
       document.getElementById('walletPayCard').onclick=async()=>{
+        const btn=document.getElementById('walletPayCard');
+        if(btn.disabled)return;
+        btn.disabled=true;
+        try{await payWithSavedCard()}finally{btn.disabled=false}
+      };
+      const payWithSavedCard=async()=>{
         const amount=walletAmountValue();
         const cardId=document.getElementById('walletCard').value;
         if(!amount||amount<1000||amount>500000){walletMsg('Ingresá un monto entre $1.000 y $500.000.',true);return}
