@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Livre · Pagar tu viaje</title>
+  <link rel="icon" href="./logo_livre.png">
+  <style>
+    :root{--red:#e0003c;--ink:#14171c;--muted:#6b7280;--line:#e5e7eb;--bg:#f6f7f9}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+    header{background:#fff;border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center}
+    header img{height:34px}
+    main{max-width:460px;margin:0 auto;padding:18px;display:grid;gap:14px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+    .card h1{margin:0 0 4px;font-size:1.15rem}
+    .muted{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+    .route{font-weight:700;margin:12px 0 4px}
+    .amount{font-size:2rem;font-weight:800;margin:10px 0 2px}
+    .btn{width:100%;border:0;border-radius:999px;padding:14px 16px;background:var(--red);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+    .btn.ghost{background:#fff;color:var(--red);border:1px solid var(--red)}
+    .btn:disabled{opacity:.6;cursor:default}
+    .link{color:var(--red);font-weight:600;text-decoration:none}
+    .hidden{display:none!important}
+    .modal-back{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+    .modal{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:420px;display:grid;gap:10px;max-height:92vh;overflow:auto}
+    .modal h2{margin:0;font-size:1.1rem}
+    label{display:grid;gap:6px;font-size:.88rem;font-weight:600}
+    .input,.mp-field{border:1px solid #d1d5db;border-radius:12px;padding:12px;font:inherit;font-weight:400;background:#fff;min-height:46px;box-sizing:border-box;width:100%}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .msg{min-height:1.2em;margin:0;font-size:.9rem}
+    .ok{color:#15803d}.err{color:#b00020}
+  </style>
+  <script src="https://sdk.mercadopago.com/js/v2"></script>
+</head>
+<body>
+  <header><img src="./logo_livre.png" alt="Livre"></header>
+  <main>
+    <section class="card" id="summary">
+      <h1>Pagá tu viaje</h1>
+      <p class="muted" id="service">Livre Ahorro</p>
+      <p class="route" id="route">Cargando el viaje…</p>
+      <p class="amount" id="amount">—</p>
+      <p class="muted">Pagás con tarjeta. No necesitás tener saldo ni cuenta.</p>
+      <button class="btn" id="payBtn" type="button" disabled>Pagar viaje</button>
+      <p class="msg" id="pageMsg" role="status"></p>
+    </section>
+    <section class="card hidden" id="unavailable">
+      <p id="unavailableText" class="muted"></p>
+    </section>
+    <section class="card">
+      <p class="muted">¿Querés tener saldo para tus próximos viajes? <a class="link" href="./">Iniciá sesión en Livre</a> y cargalo desde tu billetera.</p>
+    </section>
+  </main>
+
+  <div class="modal-back hidden" id="payModal" role="dialog" aria-modal="true" aria-label="Pagar con tarjeta">
+    <form class="modal" id="cardForm" novalidate>
+      <h2>Pagar con tarjeta</h2>
+      <label>Número de tarjeta<div id="mpCardNumber" class="mp-field"></div></label>
+      <div class="row">
+        <label>Vencimiento<div id="mpExpiration" class="mp-field"></div></label>
+        <label>Código de seguridad<div id="mpSecurity" class="mp-field"></div></label>
+      </div>
+      <label>Nombre como figura en la tarjeta<input id="holder" class="input" autocomplete="cc-name" required></label>
+      <div class="row">
+        <label>Tipo de documento<select id="idType" class="input"><option value="DNI">DNI</option></select></label>
+        <label>Número de documento<input id="idNumber" class="input" inputmode="numeric" required></label>
+      </div>
+      <button class="btn" id="confirmBtn" type="submit">Confirmar pago</button>
+      <button class="btn ghost" id="closeModal" type="button">Cancelar</button>
+      <p class="msg" id="modalMsg" role="status"></p>
+    </form>
+  </div>
+
+<script>
+(() => {
+  const API = 'https://livre-cloud-production.up.railway.app';
+  const MP_PUBLIC_KEY = '__MERCADOPAGO_PUBLIC_KEY__';
+  const $ = id => document.getElementById(id);
+  const money = n => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(Number(n || 0));
+  const token = new URLSearchParams(location.search).get('t') || '';
+  let info = null, mp = null, fieldsReady = false;
+
+  function setPageMsg(text, cls) { $('pageMsg').textContent = text || ''; $('pageMsg').className = 'msg ' + (cls || ''); }
+  function setModalMsg(text, cls) { $('modalMsg').textContent = text || ''; $('modalMsg').className = 'msg ' + (cls || ''); }
+  function showUnavailable(text) {
+    $('unavailable').classList.remove('hidden');
+    $('unavailableText').textContent = text;
+    $('payBtn').disabled = true;
+  }
+
+  async function load() {
+    if (!token) { $('route').textContent = ''; showUnavailable('Este link no es válido.'); return; }
+    try {
+      const res = await fetch(API + '/payments/pay-link/' + encodeURIComponent(token));
+      const data = await res.json();
+      if (!res.ok) throw Error(data.detail || 'Este link no es válido.');
+      info = data;
+      $('service').textContent = data.service;
+      $('route').textContent = data.origin && data.destination ? data.origin + ' → ' + data.destination : 'Tu viaje';
+      $('amount').textContent = money(data.amount);
+      if (data.status === 'approved') {
+        setPageMsg('Este viaje ya está pagado.', 'ok');
+        $('payBtn').disabled = true;
+        if (data.tracking_url) setTimeout(() => location.assign(data.tracking_url), 1200);
+        return;
+      }
+      if (data.expired || data.status !== 'created') showUnavailable('Este link ya venció. Pedí un viaje nuevo por WhatsApp.');
+      else $('payBtn').disabled = false;
+    } catch (err) {
+      $('route').textContent = '';
+      showUnavailable(err.message || 'No pudimos cargar el viaje.');
+    }
+  }
+
+  function ensureFields() {
+    if (fieldsReady) return true;
+    if (!window.MercadoPago || MP_PUBLIC_KEY.startsWith('__')) return false;
+    mp = new MercadoPago(MP_PUBLIC_KEY, { locale: 'es-AR' });
+    mp.fields.create('cardNumber', { placeholder: '0000 0000 0000 0000' }).mount('mpCardNumber');
+    mp.fields.create('expirationDate', { placeholder: 'MM/AA' }).mount('mpExpiration');
+    mp.fields.create('securityCode', { placeholder: '123' }).mount('mpSecurity');
+    fieldsReady = true;
+    return true;
+  }
+
+  $('payBtn').addEventListener('click', () => {
+    if (!ensureFields()) { setPageMsg('Pagos no disponibles en este momento. Probá más tarde.', 'err'); return; }
+    setModalMsg('');
+    $('payModal').classList.remove('hidden');
+  });
+  $('closeModal').addEventListener('click', () => $('payModal').classList.add('hidden'));
+
+  $('cardForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const holder = $('holder').value.trim();
+    const idNumber = $('idNumber').value.trim();
+    if (!holder || !idNumber) { setModalMsg('Completá el nombre y el documento.', 'err'); return; }
+    $('confirmBtn').disabled = true;
+    setModalMsg('Procesando el pago…');
+    try {
+      const card = await mp.fields.createCardToken({ cardholderName: holder, identificationType: $('idType').value, identificationNumber: idNumber });
+      const res = await fetch(API + '/payments/pay-link/' + encodeURIComponent(token) + '/card', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: card.id })
+      });
+      const data = await res.json();
+      if (!res.ok) throw Error(data.detail || 'No pudimos cobrar el viaje.');
+      if (data.status === 'approved') {
+        $('payModal').classList.add('hidden');
+        setPageMsg('Pago aprobado. Confirmamos tu viaje…', 'ok');
+        $('payBtn').disabled = true;
+        if (data.tracking_url) setTimeout(() => location.assign(data.tracking_url), 1200);
+        return;
+      }
+      const motivos = { cc_rejected_insufficient_amount: 'La tarjeta no tiene fondos suficientes.', cc_rejected_bad_filled_security_code: 'El código de seguridad no es correcto.', cc_rejected_call_for_authorize: 'Tenés que autorizar el pago con tu banco.' };
+      setModalMsg(motivos[data.status_detail] || 'Mercado Pago no aprobó el pago. Probá con otra tarjeta.', 'err');
+    } catch (err) {
+      setModalMsg(err.message || 'No pudimos cobrar el viaje.', 'err');
+    } finally {
+      $('confirmBtn').disabled = false;
+    }
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
