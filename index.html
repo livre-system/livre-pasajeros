@@ -548,7 +548,8 @@
     @media (max-width: 820px) { .intro { padding: 20px; } .intro::after { position: static; display:block; margin-top:16px; } .request-layout { grid-template-columns: 1fr; } .map-panel, #map { min-height: 390px; } .form-panel { padding: 22px; } }
     @media (max-width: 520px) { .app { padding: 20px 12px 38px; } .intro { border-radius: 18px; } .intro h1 { font-size: 40px; } .request-layout { gap: 14px; } .map-panel, #map { min-height: 330px; } }
     @media (prefers-reduced-motion: reduce) { .service-option, .btn { transition: none !important; } }
-  </style>
+  .cards-list{display:grid;gap:8px;margin:12px 0}.card-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid rgba(128,128,128,.25);border-radius:12px}.card-remove{background:none;border:0;color:#b00020;cursor:pointer;font:inherit}.cards-add{display:grid;gap:10px;margin-top:12px}.cards-add label{display:grid;gap:4px;font-size:14px}.cards-add input,.cards-add select{padding:10px;border-radius:10px;border:1px solid rgba(128,128,128,.4);font:inherit}.cards-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mp-field{height:42px;border:1px solid rgba(128,128,128,.4);border-radius:10px;padding:8px 10px;box-sizing:border-box}.cards-msg{min-height:1.2em;font-size:14px;margin:0}.cards-empty{opacity:.7}
+</style>
 </head>
 <body>
   <header class="app-header"><a class="brand" href="./"><img class="brand-mark" src="./logo_livre.png" alt="Livre"></a><div class="header-actions"><button id="refreshApp" class="theme-toggle" type="button" aria-label="Actualizar aplicación" title="Actualizar aplicación">↻</button><button id="themeToggle" class="theme-toggle" type="button" aria-label="Cambiar tema">☾</button><div id="accountBar" class="account-bar" aria-label="Cuenta de pasajero"></div></div></header>
@@ -629,7 +630,24 @@
   </main>
 
   <footer><a href="./privacy.html">Privacidad</a> · <a href="./terms.html">Términos</a> · <a href="./support.html">Soporte</a></footer>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="./tracking-polling.js?v=passenger-state-v2"></script>
+  <section id="cardsModal" class="account-modal hidden" aria-label="Mis tarjetas" aria-modal="true" role="dialog">
+    <div class="account-modal-card">
+      <div class="account-modal-head"><div><h2>Mis tarjetas</h2><p>Se guardan en Mercado Pago. Livre no guarda el número completo.</p></div><button id="closeCardsModal" class="modal-close" type="button" aria-label="Cerrar">×</button></div>
+      <div id="cardsList" class="cards-list"></div>
+      <button id="cardsAddToggle" class="btn" type="button">Agregar tarjeta</button>
+      <div id="cardsAddBox" class="cards-add hidden">
+        <form id="cardsForm" novalidate>
+          <label>Número de tarjeta<div id="mpCardNumber" class="mp-field"></div></label>
+          <div class="cards-row"><label>Vencimiento<div id="mpExpiration" class="mp-field"></div></label><label>Código de seguridad<div id="mpSecurity" class="mp-field"></div></label></div>
+          <label>Nombre como figura en la tarjeta<input id="cardHolderName" type="text" autocomplete="cc-name" required></label>
+          <div class="cards-row"><label>Tipo de documento<select id="cardIdType"><option value="DNI">DNI</option></select></label><label>Número de documento<input id="cardIdNumber" inputmode="numeric" required></label></div>
+          <p id="cardsMsg" class="cards-msg" role="status"></p>
+          <button id="cardsSubmit" class="btn" type="submit">Guardar tarjeta</button>
+        </form>
+      </div>
+    </div>
+  </section>
+  <script src="https://sdk.mercadopago.com/js/v2"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="./tracking-polling.js?v=passenger-state-v2"></script>
   <script>
     (() => {
       const API='https://livre-cloud-production.up.railway.app';
@@ -663,7 +681,7 @@
       function loadActiveTrip(){try{return JSON.parse(localStorage.getItem(ACTIVE_TRIP_KEY)||'null')}catch{return null}}
 
       const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
-      function renderAccount(){const bar=$('accountBar');if(passengerSession?.token){bar.innerHTML='<button class="account-trigger" id="logoutPassenger" type="button">'+escapeHtml(passengerSession.user?.name||passengerSession.user?.email||'Mi cuenta')+' · Salir</button>';return}bar.innerHTML='<button class="account-trigger" id="openAccountModal" type="button">Ingresar</button>';}
+      function renderAccount(){const bar=$('accountBar');if(passengerSession?.token){bar.innerHTML='<button class="account-trigger" id="openCards" type="button">Mis tarjetas</button> <button class="account-trigger" id="logoutPassenger" type="button">'+escapeHtml(passengerSession.user?.name||passengerSession.user?.email||'Mi cuenta')+' · Salir</button>';return}bar.innerHTML='<button class="account-trigger" id="openAccountModal" type="button">Ingresar</button>';}
       function closeAccountModal(){$('accountModal').classList.add('hidden');$('accountError').textContent=''}
       async function syncFirebaseUser(user){const idToken=await user.getIdToken(true);const response=await fetch(API+'/auth/passenger/firebase',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id_token:idToken})});const data=await response.json();if(!response.ok)throw Error(data.detail||'No se pudo validar la sesión');passengerSession={token:data.token,user:data.user};localStorage.setItem(PASSENGER_SESSION_KEY,JSON.stringify(passengerSession));renderAccount();closeAccountModal()}
       async function firebaseLogin(provider){try{await firebaseAuth.signInWithPopup(firebaseProviders[provider]);await syncFirebaseUser(firebaseAuth.currentUser)}catch(error){const message=error.code==='auth/popup-closed-by-user'?'Inicio cancelado':error.code==='auth/operation-not-allowed'?'Apple todavía no está habilitado en Firebase.':(error.message||'No se pudo iniciar sesión');$('accountError').textContent=message}}
@@ -1099,6 +1117,56 @@
       // ── Exports para debugging ──
       window.$=$;window.submitTripRequest=submitTripRequest;window.refreshQuote=refreshQuote;window.showTracking=showTracking;window.resetTrackingView=resetTrackingView;window.currentQuote=currentQuote;window.passengerSession=passengerSession;window.renderServiceOptions=renderServiceOptions;
     })();
+  </script>
+  <script>
+    const MP_PUBLIC_KEY='__MERCADOPAGO_PUBLIC_KEY__';
+    let mpInstance=null, mpFieldsReady=false;
+    function cardsAuthHeaders(json){return {...(json?{'Content-Type':'application/json'}:{}),...authHeaders()};}
+    function cardsMsg(text,isError){const n=document.getElementById('cardsMsg');n.textContent=text||'';n.style.color=isError?'#b00020':'';}
+    function renderCards(cards){const list=document.getElementById('cardsList');if(!cards.length){list.innerHTML='<p class="cards-empty">Todavía no tenés tarjetas guardadas.</p>';return}list.innerHTML=cards.map(c=>'<div class="card-item"><span><strong>'+escapeHtml((c.brand||'Tarjeta').toUpperCase())+'</strong> •••• '+escapeHtml(c.last_four||'????')+(c.expiration_month?' · vence '+String(c.expiration_month).padStart(2,'0')+'/'+String(c.expiration_year||'').slice(-2):'')+(c.is_default?' · principal':'')+'</span><button type="button" class="card-remove" data-card-id="'+c.id+'">Quitar</button></div>').join('');}
+    async function loadCards(){const res=await fetch(API+'/payments/passenger/cards',{headers:cardsAuthHeaders(false)});if(!res.ok)throw Error('No pudimos cargar tus tarjetas');const data=await res.json();renderCards(data.cards||[]);}
+    function ensureMercadoPago(){
+      if(mpFieldsReady)return true;
+      if(!window.MercadoPago||!MP_PUBLIC_KEY||MP_PUBLIC_KEY.startsWith('__'))return false;
+      mpInstance=new MercadoPago(MP_PUBLIC_KEY,{locale:'es-AR'});
+      mpInstance.fields.create('cardNumber',{placeholder:'0000 0000 0000 0000'}).mount('mpCardNumber');
+      mpInstance.fields.create('expirationDate',{placeholder:'MM/AA'}).mount('mpExpiration');
+      mpInstance.fields.create('securityCode',{placeholder:'123'}).mount('mpSecurity');
+      mpFieldsReady=true;return true;
+    }
+    async function submitCard(event){
+      event.preventDefault();
+      if(!ensureMercadoPago()){cardsMsg('Pagos no disponibles en este momento. Probá más tarde.',true);return}
+      const holder=document.getElementById('cardHolderName').value.trim();
+      const idNumber=document.getElementById('cardIdNumber').value.trim();
+      if(!holder||!idNumber){cardsMsg('Completá nombre y documento.',true);return}
+      const btn=document.getElementById('cardsSubmit');btn.disabled=true;cardsMsg('Guardando…');
+      try{
+        const tok=await mpInstance.fields.createCardToken({cardholderName:holder,identificationType:document.getElementById('cardIdType').value,identificationNumber:idNumber});
+        const res=await fetch(API+'/payments/passenger/cards',{method:'POST',headers:cardsAuthHeaders(true),body:JSON.stringify({token:tok.id})});
+        const data=await res.json();
+        if(!res.ok)throw Error(data.detail||'No pudimos guardar la tarjeta');
+        document.getElementById('cardsForm').reset();
+        document.getElementById('cardsAddBox').classList.add('hidden');
+        document.getElementById('cardsAddToggle').classList.remove('hidden');
+        cardsMsg('Tarjeta guardada.');
+        await loadCards();
+      }catch(err){cardsMsg(err.message||'No pudimos guardar la tarjeta',true)}
+      finally{btn.disabled=false}
+    }
+    document.getElementById('cardsForm').addEventListener('submit',submitCard);
+    document.addEventListener('click',async event=>{
+      const t=event.target;
+      if(t.id==='openCards'){if(!passengerSession?.token)return;document.getElementById('cardsModal').classList.remove('hidden');cardsMsg('');try{await loadCards()}catch(e){cardsMsg(e.message,true)}return}
+      if(t.id==='closeCardsModal'||t.id==='cardsModal'){document.getElementById('cardsModal').classList.add('hidden');return}
+      if(t.id==='cardsAddToggle'){document.getElementById('cardsAddBox').classList.remove('hidden');t.classList.add('hidden');if(!ensureMercadoPago())cardsMsg('Pagos no disponibles en este momento.',true);return}
+      if(t.classList.contains('card-remove')){
+        if(!confirm('¿Quitar esta tarjeta?'))return;
+        t.disabled=true;
+        try{const res=await fetch(API+'/payments/passenger/cards/'+t.dataset.cardId,{method:'DELETE',headers:cardsAuthHeaders(false)});if(!res.ok)throw Error('No pudimos quitar la tarjeta');await loadCards()}
+        catch(e){cardsMsg(e.message,true)}
+      }
+    });
   </script>
 </body>
 </html>
