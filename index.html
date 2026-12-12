@@ -987,9 +987,16 @@
         mpBtn.addEventListener('click',async()=>{
           setButton(mpBtn,'Abriendo Mercado Pago…',true);
           try{
-            const paymentResponse=await fetch(API+'/payments/passenger/create',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({origin,destination,service_type_id:2})});
+            const paymentResponse=await fetch(API+'/payments/passenger/wallet-pay',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({origin,destination,service_type_id:2})});
             const payment=await paymentResponse.json();
             if(!paymentResponse.ok)throw Error(payment.detail||'No pudimos generar el pago');
+            if(payment.trip_id&&payment.tracking_url){
+              // Pagado con saldo: el viaje queda confirmado y se retoma el seguimiento.
+              const trackingToken=new URL(payment.tracking_url).searchParams.get('token');
+              if(trackingToken)saveActiveTrip(trackingToken,origin,destination);
+              window.location.reload();
+              return;
+            }
             if(!payment.payment_url)throw Error('Mercado Pago no devolvió un link válido');
             window.location.assign(payment.payment_url);
           }catch(error){
