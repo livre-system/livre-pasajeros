@@ -1175,9 +1175,6 @@
           <button id="walletPayCard" class="acct-btn" type="button">Cargar con tarjeta</button>
         </form>
         <p class="acct-msg">El saldo se carga con Mercado Pago. No se retira en efectivo.</p>
-        <p class="acct-group">Métodos de pago</p>
-        <div class="acct-toggle pay-row"><span class="pay-ico">$</span><span><strong>Efectivo</strong><small>Livre Premium: pagás al conductor al terminar el viaje.</small></span></div>
-        <div class="acct-toggle pay-row"><span class="pay-ico">MP</span><span><strong>Mercado Pago</strong><small>Livre Ahorro: se paga antes de confirmar el viaje.</small></span></div>
         <p class="acct-group">Tarjetas</p>
         <div id="cardsList" class="acct-form"></div>
         <button id="cardAddToggle" class="acct-btn" type="button">Agregar tarjeta</button>
@@ -1188,7 +1185,10 @@
           <div class="cards-row"><select id="cardIdType" class="acct-input"><option value="DNI">DNI</option></select><input id="cardIdNumber" class="acct-input" inputmode="numeric" placeholder="Número de documento" required></div>
           <button class="acct-btn" type="submit">Guardar tarjeta</button>
           <p id="cardMsg" class="acct-msg" role="status"></p>
-        </form>`;
+        </form>
+        <p class="acct-group">Métodos de pago</p>
+        <div class="acct-toggle pay-row"><span class="pay-ico">$</span><span><strong>Efectivo</strong><small>Livre Premium: pagás al conductor al terminar el viaje.</small></span></div>
+        <div class="acct-toggle pay-row"><span class="pay-ico">MP</span><span><strong>Mercado Pago</strong><small>Livre Ahorro: se paga antes de confirmar el viaje.</small></span></div>`;
 
       const bal=async()=>{try{const w=await api('/passenger/wallet');document.getElementById('walletBalance').textContent=money2(w.balance)}catch{document.getElementById('walletBalance').textContent='—'}};
       document.getElementById('walletLoadToggle').onclick=()=>{const f=document.getElementById('walletLoadForm');f.classList.toggle('hidden');if(!f.classList.contains('hidden')&&!window.__mpCvv&&window.MercadoPago&&!MP_PUBLIC_KEY.startsWith('__')){try{window.__mpCvv=new MercadoPago(MP_PUBLIC_KEY,{locale:'es-AR'});window.__mpCvv.fields.create('securityCode',{placeholder:'CVV'}).mount('mpCvvWallet')}catch(e){}}};
@@ -1217,7 +1217,8 @@
           const token=await window.__mpCvv.fields.createCardToken({cardId});
           const d=await api('/payments/passenger/wallet/charge-card',{method:'POST',body:JSON.stringify({amount,token:token.id})});
           if(d.status==='approved'){document.getElementById('walletBalance').textContent=money2(d.balance);walletMsg('Saldo cargado: '+money2(amount));document.getElementById('walletAmount').value='';return}
-          walletMsg('No se pudo cobrar la tarjeta'+(d.status_detail?' ('+d.status_detail+')':'')+'. Probá con otra tarjeta o con Mercado Pago.',true);
+          const motivos={cc_rejected_insufficient_amount:'La tarjeta no tiene fondos suficientes para ese monto.',cc_rejected_bad_filled_security_code:'El código de seguridad no es correcto.',cc_rejected_high_risk:'Mercado Pago no aprobó el cobro. Probá con otra tarjeta.',cc_rejected_call_for_authorize:'Tenés que autorizar el pago con tu banco.'};
+          walletMsg(motivos[d.status_detail]||'No se pudo cobrar la tarjeta. Probá con otra tarjeta o con Mercado Pago.',true);
         }catch(err){walletMsg(err.message||'No se pudo cobrar la tarjeta',true)}
       };
       document.querySelectorAll('[data-wallet-amount]').forEach(b=>b.onclick=()=>{document.getElementById('walletAmount').value=b.dataset.walletAmount});
