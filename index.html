@@ -786,7 +786,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       }
 
       // ── updateDriver: segunda pantalla (stand-by) ──
-      function updateDriver(trip){const name=trip.driver_name;if(!name){$('driverCard').classList.add('hidden');return}$('driverCard').classList.remove('hidden');$('driverName').textContent=name;$('vehicleInfo').textContent=[trip.vehicle_model,trip.vehicle_color,trip.plate].filter(Boolean).join(' · ')||'Vehículo Livre asignado'}
+      function updateDriver(trip){const name=trip.driver_name;if(!name){$('driverCard').classList.add('hidden');return}$('driverCard').classList.remove('hidden');$('driverName').textContent=String(name).trim().split(/\s+/)[0];$('vehicleInfo').textContent=[trip.vehicle_model,trip.vehicle_color,trip.plate].filter(Boolean).join(' · ')||'Vehículo Livre asignado'}
 
       // ── updateDriver: panel inline ──
       function updateInlineDriver(trip){
