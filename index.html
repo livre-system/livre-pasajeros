@@ -1114,7 +1114,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       $('passengerMessageForm').addEventListener('submit',async event=>{event.preventDefault();const input=$('passengerMessage'),body=input.value.trim();if(!body||!currentTrackingToken)return;input.disabled=true;try{const response=await sendMessageWithRetry(API+'/mobility/tracking/'+encodeURIComponent(currentTrackingToken)+'/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({body,client_message_id:messageId()})});if(!response.ok)throw Error('No se pudo enviar el mensaje');input.value='';await refreshPassengerMessages(currentTrackingToken)}catch(error){$('chatNotice').textContent=error.message}finally{input.disabled=false}});
 
       // ── Botones del panel inline (pantalla activa) ──
-      $('inlineNewTrip').addEventListener('click',()=>resetTrackingView());
+      $('inlineNewTrip').addEventListener('click',()=>{resetTrackingView();setTimeout(()=>window.liviIntroShow?.(),250)});
       $('inlineCancelTrip').addEventListener('click',async()=>{
         if(!currentTrackingToken||$('inlineCancelTrip').disabled)return;
         const reason=await askCancellationReason();
@@ -1629,13 +1629,16 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       const SHOW_LIVI_INTRO=true;
       function liviIntroClose(){$('liviIntro').classList.add('hidden');setTimeout(()=>window.maybePassengerTour?.(),400)}
       async function liviIntroTripOpen(){const t=loadActiveTrip();if(!t?.token)return false;try{const r=await fetch(API+'/mobility/tracking/'+encodeURIComponent(t.token),{cache:'no-store'});if(!r.ok)return false;const d=await r.json();return !['completed','cancelled','lost'].includes(d.status)}catch(_){return false}}
+      function liviIntroShow(){const o=$('liviIntro');o.classList.remove('hidden','is-in');requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('is-in')));$('liviAskInput').value='';liviIntroTyping('Hola, soy Livi. ¿A dónde vas?')}
+      function liviTypeInto(el,text,done){el.value='';let i=0;const tick=()=>{el.value=text.slice(0,++i);if(i<text.length)setTimeout(tick,32);else done?.()};tick()}
+      function liviFillTrip(destination){liviTypeInto($('destination'),destination,()=>{refreshQuote();previewRoute()});if(!$('origin').value.trim())requestPassengerLocation();}
+      window.liviIntroShow=liviIntroShow;
       function liviIntroTyping(text){const el=$('liviIntroText');el.textContent='';let i=0;const tick=()=>{el.textContent=text.slice(0,i++);if(i<=text.length)setTimeout(tick,28)};tick()}
       document.addEventListener('DOMContentLoaded',async()=>{
         if(!SHOW_LIVI_INTRO)return;
         if(await liviIntroTripOpen())return;
-        $('liviIntro').classList.remove('hidden');
-        liviIntroTyping('Hola, soy Livi. Puedo pedirte un viaje hablando, decirte cómo va tu viaje o ayudarte con tu cuenta.');
-        $('liviIntroGo').addEventListener('click',liviIntroClose);
+        liviIntroShow();
+        $('liviAskForm').addEventListener('submit',e=>{e.preventDefault();const v=$('liviAskInput').value.trim();if(v.length<3){$('liviAskInput').focus();return}liviIntroClose();liviFillTrip(v)});
         $('liviIntroTalk').addEventListener('click',()=>{liviIntroClose();liviStart()});
       });
       document.addEventListener('DOMContentLoaded',()=>{$('liviButton').addEventListener('click',()=>{LIVI.conv?liviStop():liviStart()});liviSet('off','Livi inactiva')});
@@ -1661,6 +1664,15 @@ body{padding-bottom:90px}
 .livi-intro-ring:nth-child(3){animation-delay:1.74s}
 .livi-intro-mascot{width:180px;height:180px;border-radius:50%;background:#e8003d;display:grid;place-items:center;box-shadow:0 14px 40px #e8003d40;animation:liviPop .8s cubic-bezier(.34,1.56,.64,1) both,liviFloat 3.2s ease-in-out .8s infinite}
 .livi-intro-mascot svg{animation:liviBlink 4.5s infinite}.livi-intro-mascot--video video,.livi-intro-mascot--video img{width:180px;height:180px;display:block;background:transparent}.livi-intro-mascot--video img[hidden],.livi-intro-mascot--video video[hidden]{display:none!important}
+.livi-intro-orb{width:180px;height:180px;display:grid;place-items:center;perspective:700px;transform-style:preserve-3d;filter:blur(16px);opacity:0;transition:filter 1.3s ease,opacity 1.3s ease;animation:liviOrbTilt 6s ease-in-out infinite}
+.livi-intro.is-in .livi-intro-orb{filter:blur(0);opacity:1}
+@keyframes liviOrbTilt{0%,100%{transform:rotateX(10deg) rotateY(-14deg)}50%{transform:rotateX(-10deg) rotateY(14deg)}}
+.livi-intro-stage{margin-bottom:34px}
+#addDestinationBtn{width:auto;min-height:40px;margin:10px 0 4px;padding:8px 14px;font-size:14px;font-weight:700;background:transparent;color:var(--brand,#e8003d);border:1px solid var(--brand,#e8003d);border-radius:12px;box-shadow:none}
+.livi-ask{display:flex;gap:8px;width:min(340px,90vw);margin-top:18px}
+.livi-ask input{flex:1;min-width:0;border:1px solid #f3c6d0;border-radius:12px;padding:12px 14px;font:600 16px Inter,system-ui,sans-serif;color:#0f1923;background:#fff;outline:none}
+.livi-ask input:focus{border-color:#e8003d;box-shadow:0 0 0 3px #e8003d22}
+.livi-ask button{border:0;border-radius:12px;padding:0 16px;font:800 14px Inter,system-ui,sans-serif;background:#e8003d;color:#fff;cursor:pointer}
 .livi-intro-bubble{margin-top:22px;max-width:320px;font-size:18px;line-height:1.45;color:#0f1923;min-height:54px;animation:liviFade .6s ease .4s both}
 .livi-intro-actions{margin-top:28px;display:grid;gap:12px;width:min(320px,100%)}
 .livi-intro-actions button{height:52px;border-radius:12px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;border:1px solid #e8003d;transition:transform .15s ease,box-shadow .15s ease;animation:liviUp .6s cubic-bezier(.2,.8,.2,1) both}
@@ -1679,10 +1691,14 @@ body{padding-bottom:90px}
 @media (prefers-reduced-motion: reduce){.livi-intro *{animation:none!important}}
 </style>
 <div id="liviIntro" class="livi-intro hidden" role="dialog" aria-label="Bienvenida a Livi">
-  <div class="livi-intro-stage"><span class="livi-intro-ring"></span><span class="livi-intro-ring"></span><span class="livi-intro-ring"></span><div class="livi-intro-mascot livi-intro-mascot--video"><video id="liviIntroVideo" src="assets/livi-intro.webm" width="180" height="180" autoplay muted loop playsinline aria-label="Livi"></video><img id="liviIntroFallback" src="assets/livi-intro-fallback.png" width="180" height="180" alt="Livi" hidden></div></div>
+  <div class="livi-intro-stage"><span class="livi-intro-ring"></span><span class="livi-intro-ring"></span><span class="livi-intro-ring"></span><div class="livi-intro-orb"><div class="livi-intro-mascot livi-intro-mascot--video"><video id="liviIntroVideo" src="assets/livi-intro.webm" width="180" height="180" autoplay muted loop playsinline aria-label="Livi"></video><img id="liviIntroFallback" src="assets/livi-intro-fallback.png" width="180" height="180" alt="Livi" hidden></div></div></div>
   <p class="livi-intro-bubble" id="liviIntroText"></p>
+  <form id="liviAskForm" class="livi-ask" autocomplete="off">
+    <label class="sr-only" for="liviAskInput">¿A dónde vas?</label>
+    <input id="liviAskInput" maxlength="160" placeholder="¿A dónde vas?" required minlength="3">
+    <button type="submit" class="primary">Seguir</button>
+  </form>
   <div class="livi-intro-actions">
-    <button type="button" class="primary" id="liviIntroGo">Pedir un viaje</button>
     <button type="button" class="secondary" id="liviIntroTalk">Hablar con Livi</button>
   </div>
 </div>
