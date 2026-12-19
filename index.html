@@ -718,11 +718,11 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       async function sendEmailLink(){const email=$('authEmail').value.trim();if(!email){$('accountError').textContent='Ingresá tu email primero';return}try{await firebaseAuth.sendSignInLinkToEmail(email,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.setItem('livre.firebase.emailForSignIn',email);$('accountError').textContent='Te enviamos un vínculo de acceso por email.'}catch(error){$('accountError').textContent=error.message||'No se pudo enviar el vínculo'}}
       async function completeEmailLink(){if(!firebaseAuth.isSignInWithEmailLink(location.href))return;let email=localStorage.getItem('livre.firebase.emailForSignIn')||window.prompt('Confirmá tu email');if(!email)return;try{await firebaseAuth.signInWithEmailLink(email,location.href);localStorage.removeItem('livre.firebase.emailForSignIn');history.replaceState({},'',location.pathname);await syncFirebaseUser(firebaseAuth.currentUser)}catch(error){$('accountError').textContent=error.message||'No se pudo completar el acceso por email'}}
       // Rediseño: el tema oscuro es el predeterminado (como la presentación). La elección del usuario se guarda aparte.
-      const savedTheme=localStorage.getItem('livre.passenger.theme.v2')||'dark';
+      const savedTheme=localStorage.getItem('livre.passenger.theme.v3')||'dark';
       document.documentElement.dataset.theme=savedTheme;
       $('themeToggle').textContent=savedTheme==='dark'?'☀':'☾';
       $('refreshApp').addEventListener('click',()=>window.location.reload());
-      $('themeToggle').addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;localStorage.setItem('livre.passenger.theme.v2',next);window.applyMapTheme?.(next);$('themeToggle').textContent=next==='dark'?'☀':'☾'});
+      $('themeToggle').addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;localStorage.setItem('livre.passenger.theme.v3',next);window.applyMapTheme?.(next);$('themeToggle').textContent=next==='dark'?'☀':'☾'});
       renderAccount();
       completeEmailLink();
       function authHeaders(){return passengerSession?.token?{Authorization:'Bearer '+passengerSession.token}:{};}
@@ -1375,7 +1375,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       if(t.id==='acctBack'){back();return}
       if(t.closest('[data-action="tour"]')){closePanel();window.startPassengerTour?.();return}
       const go2=t.closest('[data-go]');if(go2){go(go2.dataset.go);return}
-      const th=t.closest('[data-theme-set]');if(th){const next=th.dataset.themeSet;document.documentElement.dataset.theme=next;localStorage.setItem('livre.passenger.theme.v2',next);window.applyMapTheme?.(next);document.getElementById('themeToggle').textContent=next==='dark'?'☀':'☾';render();return}
+      const th=t.closest('[data-theme-set]');if(th){const next=th.dataset.themeSet;document.documentElement.dataset.theme=next;localStorage.setItem('livre.passenger.theme.v3',next);window.applyMapTheme?.(next);document.getElementById('themeToggle').textContent=next==='dark'?'☀':'☾';render();return}
       const del=t.closest('[data-del-place]');if(del){try{await api('/passenger/places/'+del.dataset.delPlace,{method:'DELETE'});viewPlaces()}catch(err){alert(err.message)}return}
       const fill=t.closest('[data-place-fill]');if(fill){const el=document.getElementById(lastField);el.value=fill.dataset.placeFill;el.dispatchEvent(new Event('input',{bubbles:true}));return}
       if(t.dataset.action==='logout'){firebaseAuth.signOut().catch(()=>{});passengerSession=null;localStorage.removeItem(PASSENGER_SESSION_KEY);resetTrackingView();renderAccount();closePanel();return}
@@ -1560,7 +1560,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       }
       function liviSetTheme({mode}){
         const next=mode==='dark'?'dark':'light';
-        document.documentElement.dataset.theme=next;localStorage.setItem('livre.passenger.theme.v2',next);window.applyMapTheme?.(next);
+        document.documentElement.dataset.theme=next;localStorage.setItem('livre.passenger.theme.v3',next);window.applyMapTheme?.(next);
         const tg=document.getElementById('themeToggle');if(tg)tg.textContent=next==='dark'?'☀':'☾';
         return next==='dark'?'Modo oscuro activado.':'Modo claro activado.';
       }
