@@ -725,7 +725,9 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       $('themeToggle').addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;localStorage.setItem('livre.passenger.theme.v3',next);window.applyMapTheme?.(next);$('themeToggle').textContent=next==='dark'?'☀':'☾'});
       renderAccount();
       completeEmailLink();
-      function authHeaders(){return passengerSession?.token?{Authorization:'Bearer '+passengerSession.token}:{};}
+      function sessionExpired(token){try{const b=String(token||'').split('.')[1];if(!b)return true;const exp=JSON.parse(atob(b.replace(/-/g,'+').replace(/_/g,'/'))).exp;return !exp||exp*1000<=Date.now()+30000}catch(_){return true}}
+      if(passengerSession?.token&&sessionExpired(passengerSession.token))clearExpiredPassengerSession();
+      function authHeaders(){if(passengerSession?.token&&sessionExpired(passengerSession.token))clearExpiredPassengerSession();return passengerSession?.token?{Authorization:'Bearer '+passengerSession.token}:{};}
       window.authHeaders=authHeaders;window.API=API;
       let passengerLocation=null;
       function reversePassengerLocation(latitude,longitude,origin,button){fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(latitude)+'&lon='+encodeURIComponent(longitude)+'&zoom=18&addressdetails=1',{headers:{Accept:'application/json'}}).then(response=>response.json()).then(data=>{const address=data.display_name||[data.address?.road,data.address?.house_number,data.address?.city].filter(Boolean).join(' ');if(!address)throw Error('sin dirección');origin.value=address;origin.dataset.locationLat=String(latitude);origin.dataset.locationLng=String(longitude);origin.placeholder='Punto de partida';button?.classList.remove('is-loading');origin.dispatchEvent(new Event('blur',{bubbles:true}));}).catch(()=>{button?.classList.remove('is-loading');origin.placeholder='No se pudo leer la dirección; escribila o tocá ⌖ nuevamente';});}
