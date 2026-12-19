@@ -943,10 +943,20 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         const overlay=document.createElement('div');overlay.className='cancel-dialog-backdrop';overlay.innerHTML=`<div class="cancel-dialog" role="alertdialog" aria-modal="true"><h2>Viaje cancelado</h2><p>${escapeHtml(reason||'El viaje fue cancelado.')}</p><div class="cancel-dialog-actions"><button type="button" class="cancel-dialog-confirm">Entendido</button></div></div>`;document.body.appendChild(overlay);if(!$('cancelReasonStyles')){const style=document.createElement('style');style.id='cancelReasonStyles';style.textContent='.cancel-dialog-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(6,9,12,.7);backdrop-filter:blur(8px)}.cancel-dialog{width:min(430px,100%);padding:24px;border:1px solid #ff2d63;border-radius:24px;background:#11171b;color:#fff;box-shadow:0 24px 80px #000b}.cancel-dialog h2{margin:0 0 8px;font-size:24px}.cancel-dialog p{margin:0;color:#c3ccd1;line-height:1.45}.cancel-dialog-actions{display:flex;gap:8px;margin-top:16px}.cancel-dialog-actions button{flex:1;min-height:44px;border:0;border-radius:12px;background:#e8003d;color:#fff;font-weight:800}';document.head.appendChild(style)}overlay.querySelector('button').onclick=()=>overlay.remove();overlay.onclick=event=>{if(event.target===overlay)overlay.remove()}
       }
 
+      // ── Tonos Livre: aviso cuando el conductor escribe, es asignado o llega ──
+      const LIVRE_TONES={message:'assets/audio/livre-mensaje.mp3',trip:'assets/audio/livre-aviso.mp3'};
+      let livreAudioCtx=null;const livreToneBuffers={};
+      function loadLivreTone(kind){if(!livreAudioCtx)return Promise.resolve(null);if(!livreToneBuffers[kind])livreToneBuffers[kind]=fetch(LIVRE_TONES[kind]).then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>livreAudioCtx.decodeAudioData(b,res,rej))).catch(()=>{delete livreToneBuffers[kind];return null});return livreToneBuffers[kind]}
+      function unlockLivreAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!livreAudioCtx)livreAudioCtx=new C();if(livreAudioCtx.state==='suspended')livreAudioCtx.resume().catch(()=>{});const silent=livreAudioCtx.createBufferSource();silent.buffer=livreAudioCtx.createBuffer(1,1,22050);silent.connect(livreAudioCtx.destination);silent.start(0);Object.keys(LIVRE_TONES).forEach(loadLivreTone)}catch(_){}}
+      ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlockLivreAudio,{passive:true}));
+      async function playLivreTone(kind){if(localStorage.getItem('livre.passenger.notifications')==='off')return;try{navigator.vibrate?.(kind==='trip'?[140,90,140]:90)}catch(_){}try{if(!livreAudioCtx||document.visibilityState!=='visible')return;if(livreAudioCtx.state==='suspended')await livreAudioCtx.resume();const buffer=await loadLivreTone(kind);if(!buffer)return;const source=livreAudioCtx.createBufferSource();source.buffer=buffer;const gain=livreAudioCtx.createGain();gain.gain.value=.85;source.connect(gain).connect(livreAudioCtx.destination);source.start()}catch(_){}}
+      const livreToneState={token:null,status:null,messageIds:null};
+      function livreToneTrack(token){if(livreToneState.token!==token){livreToneState.token=token;livreToneState.status=null;livreToneState.messageIds=null}}
       async function refreshTracking(token,signal){
         const response=await fetchFresh(API+'/mobility/tracking/'+encodeURIComponent(token),{signal});
         const trip=await response.json();
         if(!response.ok)throw Error(trip.detail||'No encontramos este seguimiento');
+        livreToneTrack(token);if(livreToneState.status!==null&&livreToneState.status!==trip.status){if(['assigned','arriving'].includes(trip.status))playLivreTone('trip');else if(trip.status==='cancelled')playLivreTone('message')}livreToneState.status=trip.status;
         renderStatus(trip.status);
         renderInlineStatus(trip.status);
         renderReassignmentNotice(trip);
@@ -976,7 +986,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       async function sendMessageWithRetry(url,options){let last;for(let i=0;i<2;i++){try{const r=await fetch(url,options);if(r.ok||(r.status>=400&&r.status<500))return r;last=Error('HTTP '+r.status)}catch(e){last=e}if(i===0)await new Promise(resolve=>setTimeout(resolve,350))}throw last||Error('No se pudo enviar el mensaje')}
       function renderMessages(items){$('passengerMessages').innerHTML=items.map(message=>'<div class="message '+(message.sender_role==='passenger'?'mine':'')+'"><b>'+(message.sender_role==='passenger'?'Vos':'Livre')+'</b>'+escapeHtml(message.body)+'</div>').join('')||'<div class="notice">Todavía no hay mensajes.</div>'}
       function renderInlineMessages(items){$('inlineMessages').innerHTML=items.map(m=>'<div class="message '+(m.sender_role==='passenger'?'mine':'')+'"><b>'+(m.sender_role==='passenger'?'Vos':'Livre')+'</b>'+escapeHtml(m.body)+'</div>').join('')||'<div class="notice">Todavía no hay mensajes.</div>'}
-      async function refreshPassengerMessages(token,signal){const response=await fetchFresh(API+'/mobility/tracking/'+encodeURIComponent(token)+'/messages',{signal});if(response.ok){const items=await response.json();renderMessages(items);renderInlineMessages(items);}}
+      async function refreshPassengerMessages(token,signal){const response=await fetchFresh(API+'/mobility/tracking/'+encodeURIComponent(token)+'/messages',{signal});if(response.ok){const items=await response.json();livreToneTrack(token);const ids=new Set(items.map(m=>String(m.id??(m.created_at+'|'+m.body))));if(livreToneState.messageIds&&items.some(m=>m.sender_role!=='passenger'&&!livreToneState.messageIds.has(String(m.id??(m.created_at+'|'+m.body)))))playLivreTone('message');livreToneState.messageIds=ids;renderMessages(items);renderInlineMessages(items);}}
 
       function startTrackingPolling(){
         if(!currentTrackingToken)return;
@@ -1366,7 +1376,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
 
     function viewPrefs(){
       title('Preferencias');
-      const notif=localStorage.getItem('livre.passenger.notifications')==='on';
+      const notif=localStorage.getItem('livre.passenger.notifications')!=='off';
       const theme=document.documentElement.dataset.theme==='dark'?'dark':'light';
       const big=localStorage.getItem('livre.passenger.textLarge')==='on';
       bodyEl().innerHTML=`<p class="acct-group">Apariencia</p>
