@@ -227,6 +227,7 @@
 
     /* ── Alertas ── */
     .error, .notice { border-radius: 12px; padding: 11px 13px; font-size: 12px; line-height: 1.5; margin-top: 13px }
+    .form-actions .error { margin: 0 0 10px; font-size: 13px }
     .error  { background: #fff0f3; color: #9a0030; border: 1px solid #ffc6d4 }
     html[data-theme="dark"] .error { background: #3a0d18; color: #ff9db4; border-color: #ff9db4 }
     .notice { background: var(--bg); color: var(--muted); border: 1px solid var(--line) }
@@ -611,8 +612,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         <div class="field"><label for="destination">Destino</label><div class="input-wrap destination"><span class="marker"></span><input id="destination" required minlength="3" autocomplete="street-address" placeholder="Destino"></div></div><div id="extraDestinations"></div></div><button id="addDestinationBtn" class="btn livre-button-secondary" type="button">+ Agregar dirección</button>
         <div class="field service-field"><label>Servicio</label><div id="serviceOptions" class="service-options" aria-live="polite"><span class="service-empty">Completá origen y destino para elegir.</span></div></div>
         <div id="contactBox" class="contact-box"><span class="contact-head">Tus datos para el conductor</span><div class="contact-row"><label class="sr-only" for="contactName">Tu nombre</label><input id="contactName" maxlength="40" autocomplete="given-name" placeholder="Tu nombre"><label class="sr-only" for="contactPhone">Tu celular</label><input id="contactPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Tu celular"></div></div><output id="fare" class="sr-only" data-value=""></output>
-        <div id="requestError" class="error hidden" role="alert"></div>
-        <div class="form-actions"><button class="btn livre-button-primary" id="requestButton" type="submit">Solicitar viaje</button></div>
+        <div class="form-actions"><div id="requestError" class="error hidden" role="alert"></div><button class="btn livre-button-primary" id="requestButton" type="submit">Solicitar viaje</button></div>
         <p class="form-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 10v6m0-9h.01"></path></svg><span>Tu solicitud se procesa de forma segura. No compartimos tus datos con proveedores externos.</span></p>
       </form>
 
