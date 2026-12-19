@@ -605,10 +605,10 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
     <div class="request-layout">
       <!-- ── Formulario de solicitud ── -->
       <form id="requestForm" class="panel form-panel" novalidate>
-        <div class="panel-heading"><div><h2>Pedí tu viaje</h2><p>Completá los datos para enviar la solicitud.</p></div><span class="step">DATOS DEL VIAJE</span></div>
+        <div class="panel-heading"><div><h2>¿A dónde vas?</h2><p>Completá los datos para enviar la solicitud.</p></div><span class="step">DATOS DEL VIAJE</span></div>
         <div id="placeChips" class="place-chips" aria-label="Lugares guardados"></div>
-        <div class="field"><label for="origin">Punto de partida</label><div class="input-wrap"><span class="marker"></span><input id="origin" required minlength="3" autocomplete="street-address"><button id="locatePassenger" class="locate-button" type="button" aria-label="Usar mi ubicación" title="Usar mi ubicación"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg></button></div></div>
-        <div class="field"><label for="destination">Destino</label><div class="input-wrap destination"><span class="marker"></span><input id="destination" required minlength="3" autocomplete="street-address"></div></div><div id="extraDestinations"></div><button id="addDestinationBtn" class="btn livre-button-secondary" type="button">+ Agregar dirección</button>
+        <div class="field"><label for="origin">Punto de partida</label><div class="input-wrap"><span class="marker"></span><input id="origin" required minlength="3" autocomplete="street-address" placeholder="Punto de partida"><button id="locatePassenger" class="locate-button" type="button" aria-label="Usar mi ubicación" title="Usar mi ubicación"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg></button></div></div>
+        <div class="field"><label for="destination">Destino</label><div class="input-wrap destination"><span class="marker"></span><input id="destination" required minlength="3" autocomplete="street-address" placeholder="Destino"></div></div><div id="extraDestinations"></div><button id="addDestinationBtn" class="btn livre-button-secondary" type="button">+ Agregar dirección</button>
         <div class="field service-field"><label>Servicio</label><div id="serviceOptions" class="service-options" aria-live="polite"><span class="service-empty">Completá origen y destino para elegir.</span></div></div>
         <output id="fare" class="sr-only" data-value=""></output>
         <div id="requestError" class="error hidden" role="alert"></div>
@@ -1767,6 +1767,6 @@ body{padding-bottom:90px}
   window.maybePassengerTour=maybeShow;
 })();
 </script>
-<link rel="stylesheet" href="css/ui-refresh.css?v=ui-20261219-1">
+<link rel="stylesheet" href="css/ui-refresh.css?v=ui-20261219-2">
 </body>
 </html>
