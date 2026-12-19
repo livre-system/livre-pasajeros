@@ -176,7 +176,7 @@ html body .service-option::before {
   background-repeat: no-repeat; background-position: center; background-size: 26px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101820' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 16V11l2-5h10l2 5v5'/%3E%3Cpath d='M3 16h18v2H3z'/%3E%3Ccircle cx='7.5' cy='13' r='1'/%3E%3Ccircle cx='16.5' cy='13' r='1'/%3E%3C/svg%3E");
 }
-html[data-theme="dark"] body .service-option::before { background-color: #1a2633; filter: invert(1); }
+
 html body .service-option strong { display: block; font-size: 15px; }
 html body .service-option small { display: block; margin-top: 2px; font-size: 12px; opacity: .75; }
 html body .service-option b { font-size: 16px; font-weight: 700; }
@@ -229,3 +229,85 @@ html body #tripStatusPanel .inline-actions .btn {
   min-height: 48px; border-radius: 14px !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 14px !important; font-weight: 600 !important;
 }
 html body #inlineCancelTrip { background: transparent !important; color: #e8003d !important; border: 1.5px solid #e8003d !important; box-shadow: none !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   Estilo de la presentación: oscuro, títulos anchos, contraste fuerte.
+═══════════════════════════════════════════════════════════════ */
+:root { --display: "Archivo", "Inter", system-ui, sans-serif; }
+html[data-theme="dark"] {
+  --bg: #0a0b0d; --panel: #121418; --raised: #1b1e24; --line: #262a31;
+  --ink: #f2f3f5; --ink-2: #c9ccd2; --muted: #8a8f98; --soft: #1b1e24;
+}
+html[data-theme="dark"] body .app-header { background: #000 !important; box-shadow: 0 1px 0 #ffffff10 !important; }
+
+/* Títulos con tipografía ancha */
+html body #requestForm .panel-heading h2,
+html body #tripStatusPanel .panel-heading h2,
+html body .account-modal-head h2 {
+  font-family: var(--display) !important; font-variation-settings: "wdth" 115; font-weight: 800 !important; letter-spacing: -.02em;
+}
+html body #requestForm .panel-heading h2 { font-size: 28px !important; }
+
+/* Panel del pedido en oscuro */
+html[data-theme="dark"] body #requestView #requestForm,
+html[data-theme="dark"] body #requestView #tripStatusPanel {
+  background: rgba(18, 20, 24, .96) !important; border-color: #262a31 !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55) !important;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+html[data-theme="dark"] body #requestForm .input-wrap { background: #1b1e24 !important; }
+html[data-theme="dark"] body #requestForm .input-wrap input { color: #f2f3f5 !important; }
+html[data-theme="dark"] body #requestForm .input-wrap input::placeholder { color: #6f747d; }
+html[data-theme="dark"] body .service-option { background: #1b1e24 !important; border-color: #262a31 !important; color: #f2f3f5 !important; }
+html[data-theme="dark"] body .service-option.selected { border-color: #e8003d !important; background: rgba(232, 0, 61, .1) !important; }
+html[data-theme="dark"] body .service-option::before { background-color: #262a31; filter: none !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2f3f5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 16V11l2-5h10l2 5v5'/%3E%3Cpath d='M3 16h18v2H3z'/%3E%3Ccircle cx='7.5' cy='13' r='1'/%3E%3Ccircle cx='16.5' cy='13' r='1'/%3E%3C/svg%3E"); }
+html[data-theme="dark"] body .service-empty { border-color: #262a31 !important; color: #8a8f98 !important; background: transparent !important; }
+
+/* "+ Agregar dirección" como enlace discreto */
+html body #addDestinationBtn {
+  min-height: 34px !important; height: auto !important; padding: 4px 2px !important; margin: 2px 0 8px !important;
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+  color: #e8003d !important; font-size: 14px !important; font-weight: 600 !important;
+}
+html body #addDestinationBtn:hover { text-decoration: underline; }
+
+/* Botón principal: deshabilitado gris, no rosa lavado */
+html body #requestButton:disabled { background: var(--raised, #e9ecf0) !important; color: var(--muted, #8a8f98) !important; border-color: transparent !important; box-shadow: none !important; opacity: 1 !important; }
+html body #requestButton:not(:disabled) { box-shadow: 0 10px 26px rgba(232, 0, 61, .35) !important; }
+
+/* Cartel "Tu recorrido" sobre el mapa */
+html[data-theme="dark"] body #requestView .map-title { background: rgba(18, 20, 24, .92) !important; color: #f2f3f5 !important; border: 1px solid #262a31 !important; }
+
+/* Mapa oscuro: controles a tono */
+html[data-theme="dark"] body .leaflet-control-zoom a { background: #121418 !important; color: #f2f3f5 !important; border-color: #262a31 !important; }
+html[data-theme="dark"] body .leaflet-control-attribution { background: rgba(0,0,0,.6) !important; color: #8a8f98 !important; }
+html[data-theme="dark"] body .leaflet-control-attribution a { color: #c9ccd2 !important; }
+
+/* ── Pantalla de Livi: negra, con brillo rojo y título grande ── */
+html body .livi-intro {
+  background: radial-gradient(60% 45% at 50% 30%, rgba(232, 0, 61, .28), transparent 70%), #0a0b0d !important;
+  color: #f2f3f5 !important;
+}
+html body .livi-intro::before {
+  content: "LIVRE"; position: absolute; top: max(22px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  font-family: var(--display); font-variation-settings: "wdth" 125; font-weight: 800; font-size: 14px; letter-spacing: .5em; color: #f2f3f5; opacity: .9;
+}
+html body .livi-intro-ring { border-color: rgba(232, 0, 61, .55) !important; }
+html body .livi-intro-bubble {
+  max-width: 340px !important; margin-top: 26px !important; min-height: 2.3em !important;
+  font-family: var(--display) !important; font-variation-settings: "wdth" 112; font-weight: 800 !important;
+  font-size: clamp(26px, 7vw, 34px) !important; line-height: 1.12 !important; letter-spacing: -.02em !important; color: #f2f3f5 !important;
+}
+html body .livi-ask input {
+  background: #16181d !important; border-color: #2a2e35 !important; color: #f2f3f5 !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .45) !important;
+}
+html body .livi-ask input::placeholder { color: #6f747d; }
+html body .livi-ask input:focus { border-color: #e8003d !important; box-shadow: 0 0 0 4px rgba(232, 0, 61, .2), 0 16px 40px rgba(0,0,0,.45) !important; }
+html body .livi-ask button::after { content: " →"; }
+html body #liviIntroTalk {
+  background: transparent !important; color: #f2f3f5 !important; border: 1px solid #2a2e35 !important;
+}
+html body #liviIntroTalk { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; }
+html body #liviIntroTalk::before { content: ""; width: 18px; height: 18px; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8003d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z'/%3E%3Cpath d='M19 11a7 7 0 0 1-14 0M12 18v3'/%3E%3C/svg%3E"); }
+html body #liviIntroTalk:hover { border-color: #e8003d !important; background: rgba(232, 0, 61, .08) !important; }
