@@ -946,19 +946,22 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       }
 
       // ── Tonos Livre: aviso cuando el conductor escribe, es asignado o llega ──
-      const LIVRE_TONES={message:'assets/audio/livre-mensaje.mp3',trip:'assets/audio/livre-aviso.mp3'};
+      const LIVRE_TONES={message:'assets/audio/livre-mensaje.mp3',trip:'assets/audio/livre-aviso.mp3',horn:'assets/audio/livre-bocina.mp3'};
       let livreAudioCtx=null;const livreToneBuffers={};
       function loadLivreTone(kind){if(!livreAudioCtx)return Promise.resolve(null);if(!livreToneBuffers[kind])livreToneBuffers[kind]=fetch(LIVRE_TONES[kind]).then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>livreAudioCtx.decodeAudioData(b,res,rej))).catch(()=>{delete livreToneBuffers[kind];return null});return livreToneBuffers[kind]}
       function unlockLivreAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!livreAudioCtx)livreAudioCtx=new C();if(livreAudioCtx.state==='suspended')livreAudioCtx.resume().catch(()=>{});const silent=livreAudioCtx.createBufferSource();silent.buffer=livreAudioCtx.createBuffer(1,1,22050);silent.connect(livreAudioCtx.destination);silent.start(0);Object.keys(LIVRE_TONES).forEach(loadLivreTone)}catch(_){}}
       ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlockLivreAudio,{passive:true}));
-      async function playLivreTone(kind){if(localStorage.getItem('livre.passenger.notifications')==='off')return;try{navigator.vibrate?.(kind==='trip'?[140,90,140]:90)}catch(_){}try{if(!livreAudioCtx||document.visibilityState!=='visible')return;if(livreAudioCtx.state==='suspended')await livreAudioCtx.resume();const buffer=await loadLivreTone(kind);if(!buffer)return;const source=livreAudioCtx.createBufferSource();source.buffer=buffer;const gain=livreAudioCtx.createGain();gain.gain.value=.85;source.connect(gain).connect(livreAudioCtx.destination);source.start()}catch(_){}}
+      // Toque suave al presionar botones (se genera al momento, sin demora).
+      function playTapSound(){if(localStorage.getItem('livre.passenger.tapSound')==='off'||!livreAudioCtx||livreAudioCtx.state!=='running')return;const now=livreAudioCtx.currentTime,o=livreAudioCtx.createOscillator(),g=livreAudioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(780,now);o.frequency.exponentialRampToValueAtTime(420,now+.035);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.16,now+.004);g.gain.exponentialRampToValueAtTime(.0001,now+.09);o.connect(g).connect(livreAudioCtx.destination);o.start(now);o.stop(now+.1)}
+      document.addEventListener('pointerdown',e=>{const b=e.target?.closest?.('button,[role="button"],a[href],.service-option,input[type="checkbox"],select');if(!b||b.disabled)return;unlockLivreAudio();playTapSound()},{capture:true,passive:true});
+      async function playLivreTone(kind){if(localStorage.getItem('livre.passenger.notifications')==='off')return;try{navigator.vibrate?.(kind==='message'?90:[140,90,140])}catch(_){}try{if(!livreAudioCtx||document.visibilityState!=='visible')return;if(livreAudioCtx.state==='suspended')await livreAudioCtx.resume();const buffer=await loadLivreTone(kind);if(!buffer)return;const source=livreAudioCtx.createBufferSource();source.buffer=buffer;const gain=livreAudioCtx.createGain();gain.gain.value=.85;source.connect(gain).connect(livreAudioCtx.destination);source.start()}catch(_){}}
       const livreToneState={token:null,status:null,messageIds:null};
       function livreToneTrack(token){if(livreToneState.token!==token){livreToneState.token=token;livreToneState.status=null;livreToneState.messageIds=null}}
       async function refreshTracking(token,signal){
         const response=await fetchFresh(API+'/mobility/tracking/'+encodeURIComponent(token),{signal});
         const trip=await response.json();
         if(!response.ok)throw Error(trip.detail||'No encontramos este seguimiento');
-        livreToneTrack(token);if(livreToneState.status!==null&&livreToneState.status!==trip.status){if(['assigned','arriving'].includes(trip.status))playLivreTone('trip');else if(trip.status==='cancelled')playLivreTone('message')}livreToneState.status=trip.status;
+        livreToneTrack(token);if(livreToneState.status!==null&&livreToneState.status!==trip.status){if(trip.status==='arriving')playLivreTone('horn');else if(trip.status==='assigned')playLivreTone('trip');else if(trip.status==='cancelled')playLivreTone('message')}livreToneState.status=trip.status;
         renderStatus(trip.status);
         renderInlineStatus(trip.status);
         renderReassignmentNotice(trip);
@@ -1386,7 +1389,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         <p class="acct-group">Accesibilidad</p>
         <label class="acct-toggle"><span><strong>Texto grande</strong><small>Agranda los textos de toda la app</small></span><input type="checkbox" id="prefBig" ${big?'checked':''}></label>
         <p class="acct-group">Avisos</p>
-        <label class="acct-toggle"><span><strong>Avisos del viaje</strong><small>Te avisamos cuando cambia el estado de tu viaje</small></span><input type="checkbox" id="prefNotif" ${notif?'checked':''}></label>`;
+        <label class="acct-toggle"><span><strong>Avisos del viaje</strong><small>Te avisamos cuando cambia el estado de tu viaje</small></span><input type="checkbox" id="prefNotif" ${notif?'checked':''}></label><label class="acct-toggle"><span><strong>Sonido al tocar</strong><small>Un toque suave al presionar los botones</small></span><input type="checkbox" id="prefTap" ${localStorage.getItem('livre.passenger.tapSound')!=='off'?'checked':''}></label>`;
     }
 
     async function loadPlaceChips(){
@@ -1413,6 +1416,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
     document.addEventListener('change',async e=>{
       const t=e.target;
       if(t.id==='prefBig'){localStorage.setItem('livre.passenger.textLarge',t.checked?'on':'off');document.documentElement.classList.toggle('text-large',t.checked);return}
+      if(t.id==='prefTap'){localStorage.setItem('livre.passenger.tapSound',t.checked?'on':'off');return}
       if(t.id==='prefNotif'){
         localStorage.setItem('livre.passenger.notifications',t.checked?'on':'off');
         if(t.checked&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch{}}
