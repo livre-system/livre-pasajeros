@@ -1,0 +1,104 @@
+/* ═══════════════════════════════════════════════════════════════
+   Livre Pasajeros · capa visual unificada (suite Livre)
+   Se carga al final del documento. Unifica Livi, formulario,
+   ventanas y transiciones con el panel y la app del conductor.
+═══════════════════════════════════════════════════════════════ */
+:root {
+  --ui-ease: cubic-bezier(.2, .8, .2, 1);
+  --ui-radius: 20px;
+  --ui-radius-sm: 12px;
+}
+
+@keyframes uiFade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes uiRise { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+@keyframes uiPop { from { opacity: 0; transform: translateY(12px) scale(.98) } to { opacity: 1; transform: none } }
+@keyframes uiSheetUp { from { transform: translateY(100%) } to { transform: none } }
+@keyframes uiSlideIn { from { transform: translateX(100%) } to { transform: none } }
+
+/* ── Pantalla de Livi: una sola barra "¿A dónde vas?" ───────── */
+html body .livi-ask {
+  position: relative; width: min(380px, 90vw) !important; max-width: none !important; gap: 0; margin-top: 22px;
+  animation: uiRise .5s var(--ui-ease) .25s both;
+}
+html body .livi-ask input {
+  width: 100%; height: 54px; padding: 0 112px 0 20px; border: 1px solid var(--line, #e3e8ef);
+  border-radius: 999px; background: #fff; font-weight: 500; font-size: 16px;
+  box-shadow: 0 10px 30px rgba(15, 25, 35, .08);
+  transition: border-color .2s, box-shadow .2s;
+}
+html body .livi-ask input:focus { border-color: #e8003d; box-shadow: 0 0 0 4px rgba(232, 0, 61, .12), 0 10px 30px rgba(15, 25, 35, .08); }
+html body .livi-ask button {
+  position: absolute; top: 6px; right: 6px; bottom: 6px;
+  padding: 0 20px; border-radius: 999px; font-weight: 700; font-size: 15px;
+  transition: filter .2s, transform .15s;
+}
+html body .livi-ask button:hover { filter: brightness(1.06); }
+html body .livi-ask button:active { transform: scale(.96); }
+html body #liviIntroTalk {
+  width: min(380px, 90vw) !important; max-width: none !important; height: 54px; margin: 12px 0 0 !important; align-self: center; border-radius: 999px;
+  font-weight: 600; text-transform: none; letter-spacing: 0;
+  animation: uiRise .5s var(--ui-ease) .35s both;
+  transition: background .2s, transform .15s;
+}
+html body #liviIntroTalk:active { transform: scale(.98); }
+html body .livi-intro-bubble { font-weight: 500; letter-spacing: -.01em; }
+html body .livi-intro:not(.hidden) { animation: uiFade .3s ease both; }
+
+/* ── Formulario: sin borde rojo, etiquetas normales ─────────── */
+html body .form-panel,
+html body #tripStatusPanel,
+html body .tracking-card {
+  border-top: 1px solid var(--line, #e3e8ef) !important;
+  border-radius: var(--ui-radius) !important;
+}
+html body #requestForm:not(.trip-active) { animation: uiRise .4s var(--ui-ease) both; }
+html body #tripStatusPanel:not(.hidden) { animation: uiRise .4s var(--ui-ease) both; }
+html body .panel-heading .step { display: none; }
+html body .field label,
+html body .form-label,
+html body .field > span {
+  text-transform: none !important; letter-spacing: 0 !important;
+  font-size: 13px !important; font-weight: 600 !important;
+}
+html body .input-wrap { border-radius: 14px; transition: border-color .2s, box-shadow .2s; }
+html body .input-wrap:focus-within { border-color: #e8003d; box-shadow: 0 0 0 3px rgba(232, 0, 61, .12); }
+html body #addDestinationBtn { border-radius: 999px !important; }
+
+/* Opciones de servicio: tarjetas que responden al tocar */
+html body .service-options > * { transition: border-color .2s var(--ui-ease), box-shadow .2s var(--ui-ease), transform .15s; }
+html body .service-options > *:active { transform: scale(.99); }
+
+/* Botón principal */
+html body #requestButton { border-radius: 14px; text-transform: none; letter-spacing: 0; font-weight: 700; transition: filter .2s, transform .15s; }
+html body #requestButton:active { transform: scale(.98); }
+
+/* ── Ventana de ingreso ─────────────────────────────────────── */
+html body .account-modal:not(.hidden) { animation: uiFade .2s ease both; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+html body .account-modal-card { border-radius: 24px; animation: uiPop .32s var(--ui-ease) both; }
+html body .account-modal .modal-close { border-radius: 50%; transition: transform .2s var(--ui-ease); }
+html body .account-modal .modal-close:hover { transform: rotate(90deg); }
+
+/* ── Mi cuenta: entra desde el costado ──────────────────────── */
+html body .acct-panel:not(.hidden) { animation: uiSlideIn .34s var(--ui-ease) both; }
+html body .acct-row,
+html body .acct-item,
+html body .acct-toggle { transition: border-color .2s, transform .15s, background .2s; }
+html body .acct-row:active { transform: scale(.99); }
+html body .acct-group { text-transform: none !important; letter-spacing: 0 !important; font-weight: 600; }
+
+/* ── Celular ────────────────────────────────────────────────── */
+@media (max-width: 700px) {
+  /* Livi ya saluda: el cartel de bienvenida no hace falta y el formulario sube. */
+  html body .intro { display: none !important; }
+  html body .account-modal:not(.hidden) { align-items: flex-end !important; padding: 0 !important; }
+  html body .account-modal-card {
+    width: 100% !important; max-width: none !important; border-radius: 24px 24px 0 0 !important;
+    padding-bottom: max(20px, env(safe-area-inset-bottom)) !important;
+    animation: uiSheetUp .38s var(--ui-ease) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body *, html body *::before, html body *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+html body .livi-intro-actions { width: min(380px, 90vw) !important; margin-top: 0 !important; }
