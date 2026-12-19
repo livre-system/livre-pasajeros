@@ -311,3 +311,211 @@ html body #liviIntroTalk {
 html body #liviIntroTalk { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; }
 html body #liviIntroTalk::before { content: ""; width: 18px; height: 18px; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8003d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z'/%3E%3Cpath d='M19 11a7 7 0 0 1-14 0M12 18v3'/%3E%3C/svg%3E"); }
 html body #liviIntroTalk:hover { border-color: #e8003d !important; background: rgba(232, 0, 61, .08) !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   Look de app nueva (v4): encabezado flotante sobre el mapa,
+   direcciones unidas por una línea de recorrido, servicios tipo
+   lista con tilde, botón redondeado y menos cajas.
+═══════════════════════════════════════════════════════════════ */
+:root { --hdr: 0px; --accent: #e8003d; }
+
+/* Encabezado: transparente, piezas flotantes tipo "píldora" */
+html body .app-header {
+  height: auto !important; min-height: 0 !important; padding: max(14px, env(safe-area-inset-top)) 16px 0 !important;
+  background: transparent !important; box-shadow: none !important; border: 0 !important; pointer-events: none; z-index: 30 !important;
+}
+html body .app-header > * { pointer-events: auto; }
+html body .app-header .brand {
+  display: inline-flex; align-items: center; height: 44px; padding: 0 14px; border-radius: 999px;
+  background: rgba(10, 11, 13, .82); border: 1px solid rgba(255, 255, 255, .08);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+html body .app-header .brand-mark { height: 30px !important; width: auto !important; }
+html body .app-header .header-actions {
+  gap: 4px !important; padding: 4px; border-radius: 999px;
+  background: rgba(10, 11, 13, .82); border: 1px solid rgba(255, 255, 255, .08);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+html[data-theme="light"] body .app-header .brand,
+html[data-theme="light"] body .app-header .header-actions { background: rgba(255, 255, 255, .9); border-color: rgba(0, 0, 0, .06); box-shadow: 0 8px 24px rgba(15, 25, 35, .14); }
+
+/* Íconos dibujados en lugar de los símbolos ↻ ☾ ☀ */
+html body .app-header .theme-toggle {
+  position: relative; width: 36px !important; height: 36px !important; min-width: 36px; padding: 0 !important;
+  border: 0 !important; border-radius: 50% !important; background: transparent !important; box-shadow: none !important;
+  font-size: 0 !important; color: transparent !important; transition: background .2s;
+}
+html body .app-header .theme-toggle:hover { background: rgba(255, 255, 255, .1) !important; }
+html[data-theme="light"] body .app-header .theme-toggle:hover { background: rgba(0, 0, 0, .06) !important; }
+html body .app-header .theme-toggle::before {
+  content: ""; position: absolute; inset: 9px; background: #f2f3f5;
+  -webkit-mask: var(--ico) no-repeat center / contain; mask: var(--ico) no-repeat center / contain;
+}
+html[data-theme="light"] body .app-header .theme-toggle::before { background: #15181d; }
+html body #refreshApp { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 5.7'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E"); }
+html[data-theme="dark"] body #themeToggle { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3Cpath d='M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8'/%3E%3C/svg%3E"); }
+html body #themeToggle { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z'/%3E%3C/svg%3E"); }
+html[data-theme="dark"] body #themeToggle { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3Cpath d='M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8'/%3E%3C/svg%3E"); }
+html body .app-header .account-bar button,
+html body .app-header .account-bar a {
+  height: 36px !important; min-height: 36px !important; padding: 0 16px !important; border-radius: 999px !important;
+  font-size: 14px !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important;
+}
+
+/* El mapa ocupa toda la pantalla, también detrás del encabezado */
+html body #requestView .map-panel { top: 0 !important; }
+
+/* "Tu recorrido": un solo renglón chico, centrado arriba */
+html body #requestView .map-title {
+  top: auto !important; bottom: 22px; right: 22px !important; left: auto !important; max-width: min(360px, 60vw);
+  display: flex !important; align-items: center; gap: 8px; padding: 8px 14px !important; border-radius: 999px !important;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 24px rgba(0, 0, 0, .3) !important;
+}
+html body #requestView .map-title strong { display: none !important; }
+html body #requestView .map-title .route-status { margin: 0 !important; font-size: 12.5px !important; font-weight: 600; color: inherit !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #requestView .map-title::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(232, 0, 61, .2); }
+
+/* Tarjeta del pedido: más aire, sin bordes duros */
+html body #requestView #requestForm,
+html body #requestView #tripStatusPanel {
+  top: 84px !important; left: 16px !important; width: 392px; max-height: calc(100dvh - 100px) !important;
+  padding: 24px !important; border-radius: 28px !important;
+}
+html[data-theme="dark"] body #requestView #requestForm,
+html[data-theme="dark"] body #requestView #tripStatusPanel { background: rgba(14, 15, 18, .94) !important; border-color: rgba(255, 255, 255, .07) !important; }
+html body #requestForm .panel-heading { display: block !important; margin: 0 0 18px !important; }
+html body #requestForm .hello-eyebrow {
+  display: inline-flex; align-items: center; gap: 7px; margin-bottom: 6px;
+  font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+}
+html body #requestForm .hello-eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(232, 0, 61, .22); }
+html body #requestForm .panel-heading h2 { font-size: 30px !important; line-height: 1.05 !important; margin: 0 !important; }
+
+/* Direcciones en un solo bloque con línea de recorrido */
+html body #requestForm .route-box {
+  position: relative; padding: 4px 0; border-radius: 20px; background: #f2f4f7;
+  border: 1px solid transparent; transition: border-color .2s, box-shadow .2s;
+}
+html[data-theme="dark"] body #requestForm .route-box { background: #191b20; border-color: rgba(255, 255, 255, .05); }
+html body #requestForm .route-box:focus-within { border-color: rgba(232, 0, 61, .55); box-shadow: 0 0 0 4px rgba(232, 0, 61, .12); }
+html body #requestForm .route-box::before {
+  content: ""; position: absolute; left: 22px; top: 32px; bottom: 32px; width: 0;
+  border-left: 2px dotted rgba(140, 146, 156, .55); pointer-events: none;
+}
+html body #requestForm .route-box .field { position: relative; margin: 0 !important; }
+html body #requestForm .route-box .field + .field,
+html body #requestForm .route-box #extraDestinations .field { border-top: 1px solid rgba(140, 146, 156, .14); margin-left: 46px !important; }
+html body #requestForm .route-box .field + .field .input-wrap,
+html body #requestForm .route-box #extraDestinations .input-wrap { margin-left: -46px; }
+html body #requestForm .route-box .input-wrap,
+html[data-theme="dark"] body #requestForm .route-box .input-wrap {
+  min-height: 56px; padding: 0 8px 0 0 !important; background: transparent !important;
+  border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+}
+html body #requestForm .route-box .input-wrap .marker {
+  flex: none; position: relative; width: 12px !important; height: 12px !important; margin: 0 16px 0 17px !important;
+  border-radius: 50% !important; border: 0 !important; background: #f2f3f5 !important; box-shadow: 0 0 0 4px rgba(242, 243, 245, .16) !important; z-index: 1;
+}
+html[data-theme="light"] body #requestForm .route-box .input-wrap .marker { background: #15181d !important; box-shadow: 0 0 0 4px rgba(21, 24, 29, .12) !important; }
+html body #requestForm .route-box .input-wrap.destination .marker {
+  border-radius: 3px !important; background: var(--accent) !important; box-shadow: 0 0 0 4px rgba(232, 0, 61, .22) !important;
+}
+html body #requestForm .route-box .input-wrap input { height: 56px; padding: 0 !important; font-size: 16px !important; font-weight: 600 !important; }
+html body #requestForm .route-box .input-wrap input::placeholder { font-weight: 500; }
+html body #requestForm .route-box .locate-button {
+  width: 38px !important; height: 38px !important; border: 0 !important; border-radius: 50% !important;
+  background: rgba(232, 0, 61, .12) !important; color: var(--accent) !important; box-shadow: none !important;
+}
+html body #requestForm .route-box .locate-button:hover { background: rgba(232, 0, 61, .2) !important; }
+html body #requestForm .extra-row { display: flex !important; align-items: center; padding: 0 !important; }
+html body #requestForm .extra-row > label { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+html body #requestForm .extra-row .input-wrap { flex: 1; }
+html body #requestForm .extra-row .extra-remove {
+  flex: none; width: 32px !important; height: 32px !important; min-height: 0 !important; margin-right: 10px; padding: 0 !important;
+  border: 0 !important; border-radius: 50% !important; background: rgba(140, 146, 156, .16) !important; font-size: 0 !important; position: relative;
+}
+html body #requestForm .extra-row .extra-remove::before { content: "×"; font-size: 20px; line-height: 32px; color: var(--muted, #8a8f98); }
+
+/* "+ Agregar parada" como fila chica */
+html body #addDestinationBtn { display: inline-flex !important; align-items: center; gap: 8px; margin: 10px 0 4px 6px !important; font-size: 13.5px !important; }
+
+/* Lugares guardados como píldoras */
+html body #placeChips:not(:empty) { display: flex !important; gap: 8px; overflow-x: auto; margin: 0 0 12px; padding-bottom: 2px; scrollbar-width: none; }
+html body #placeChips .place-chip {
+  flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(140, 146, 156, .25) !important;
+  background: transparent !important; color: inherit !important; font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0;
+}
+
+/* Servicios: lista con tilde, sin cajas pesadas */
+html body #requestForm .service-field { margin-top: 18px !important; }
+html body #requestForm .service-field:has(.service-empty) { display: none !important; }
+html body #requestForm .service-field > label { margin: 0 0 10px 2px !important; font-size: 12px !important; font-weight: 700 !important; letter-spacing: .12em !important; text-transform: uppercase !important; color: var(--muted, #8a8f98) !important; }
+html body #requestForm .service-options { gap: 8px !important; }
+html body #requestForm .service-option {
+  position: relative; grid-template-columns: 56px 1fr auto !important; gap: 14px !important; min-height: 72px !important;
+  padding: 12px 16px 12px 12px !important; border-radius: 20px !important; animation: uiRise .35s var(--ui-ease) both;
+}
+html body #requestForm .service-option:nth-child(2) { animation-delay: .06s; }
+html body #requestForm .service-option:nth-child(3) { animation-delay: .12s; }
+html[data-theme="dark"] body #requestForm .service-option { background: #191b20 !important; border: 1.5px solid transparent !important; }
+html body #requestForm .service-option::before {
+  width: 56px !important; height: 44px !important; border-radius: 14px !important; background-size: 30px !important;
+}
+html body #requestForm .service-option strong { font-size: 16px !important; font-weight: 700; }
+html body #requestForm .service-option small { font-size: 12.5px !important; line-height: 1.35; }
+html body #requestForm .service-option b { font-family: var(--display); font-variation-settings: "wdth" 110; font-size: 18px !important; font-weight: 800 !important; color: inherit !important; }
+html[data-theme="dark"] body #requestForm .service-option.selected { border-color: var(--accent) !important; background: linear-gradient(180deg, rgba(232, 0, 61, .14), rgba(232, 0, 61, .06)) !important; }
+html body #requestForm .service-option.selected::after {
+  content: ""; position: absolute; top: -7px; right: -5px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent) no-repeat center / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  box-shadow: 0 0 0 3px var(--panel, #121418); animation: uiPop .25s var(--ui-ease) both;
+}
+html body #requestForm .service-option.selected::before { background-color: var(--accent) !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 16V11l2-5h10l2 5v5'/%3E%3Cpath d='M3 16h18v2H3z'/%3E%3Ccircle cx='7.5' cy='13' r='1'/%3E%3Ccircle cx='16.5' cy='13' r='1'/%3E%3C/svg%3E") !important; }
+
+/* Botón principal: píldora con flecha */
+html body #requestForm .form-actions { background: transparent !important; }
+html body #requestButton {
+  display: flex !important; align-items: center; justify-content: center; gap: 10px;
+  min-height: 58px !important; border-radius: 999px !important; font-size: 17px !important; font-weight: 700 !important;
+}
+html body #requestButton:not(:disabled)::after { content: "→"; font-size: 20px; transition: transform .2s var(--ui-ease); }
+html body #requestButton:not(:disabled):hover::after { transform: translateX(4px); }
+html[data-theme="dark"] body #requestButton:disabled { background: #191b20 !important; color: #5d626b !important; }
+
+/* Aviso de privacidad: una línea discreta con candado */
+html body #requestForm .form-note { justify-content: center; text-align: center; font-size: 11px !important; opacity: .55; margin: 12px 0 0 !important; }
+html body #requestForm .form-note svg { display: none; }
+html body #requestForm .form-note span::before { content: "🔒 "; filter: grayscale(1); }
+
+/* Seguimiento: mismo lenguaje */
+html body #tripStatusPanel .status-row { border-radius: 18px !important; }
+html body #tripStatusPanel .driver-card { border-radius: 20px !important; }
+html body #tripStatusPanel .inline-actions .btn { border-radius: 999px !important; min-height: 50px; }
+html body #tripStatusPanel .chat-form input { border-radius: 999px !important; }
+html body #tripStatusPanel .chat-form .btn { border-radius: 999px !important; }
+
+/* Celular: hoja inferior, encabezado flotante arriba */
+@media (max-width: 700px) {
+  html body .app-header { padding: max(10px, env(safe-area-inset-top)) 12px 0 !important; }
+  html body .app-header .brand { height: 42px; padding: 0 12px; }
+  html body .app-header .brand-mark { height: 26px !important; }
+  html body #requestView #requestForm,
+  html body #requestView #tripStatusPanel {
+    top: auto !important; left: 0 !important; right: 0 !important; width: auto !important;
+    max-height: 72dvh !important; padding: 28px 18px 18px !important; border-radius: 28px 28px 0 0 !important;
+  }
+  html body #requestForm .panel-heading { margin-bottom: 14px !important; }
+  html body #requestForm .panel-heading h2 { font-size: 26px !important; }
+  html body #requestView .map-title { bottom: auto !important; top: calc(max(10px, env(safe-area-inset-top)) + 54px) !important; left: 12px !important; right: auto !important; max-width: calc(100vw - 100px); }
+  html body:has(#requestView:not(.hidden)) #liviButton { top: calc(max(10px, env(safe-area-inset-top)) + 54px) !important; right: 12px !important; width: 52px !important; height: 52px !important; }
+}
+
+/* Ajustes v4 */
+html[data-theme] body .app-header { background: transparent !important; box-shadow: none !important; }
+html body #requestForm .route-box .input-wrap { display: flex !important; align-items: center; }
+html body #requestForm .route-box .input-wrap .marker { display: block !important; position: relative !important; left: auto !important; top: auto !important; transform: none !important; }
+html body #requestForm .route-box .input-wrap input { flex: 1; min-width: 0; width: auto !important; }
+@media (min-width: 701px) {
+  html body #requestView .map-title { bottom: auto !important; top: 16px !important; left: 50% !important; right: auto !important; transform: translateX(-50%); }
+}
+html body #requestView .map-title { border: 1px solid rgba(140, 146, 156, .2) !important; }
