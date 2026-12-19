@@ -102,3 +102,130 @@ html body .acct-group { text-transform: none !important; letter-spacing: 0 !impo
   html body *, html body *::before, html body *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 html body .livi-intro-actions { width: min(380px, 90vw) !important; margin-top: 0 !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   Diseño "mapa primero" (como la presentación):
+   el mapa ocupa toda la pantalla y el pedido flota encima.
+   Celular: hoja que sube desde abajo. Compu: tarjeta flotante a la izquierda.
+═══════════════════════════════════════════════════════════════ */
+:root { --hdr: 68px; }
+@media (max-width: 700px) { :root { --hdr: 62px; } }
+@media (orientation: landscape) and (max-height: 520px) { :root { --hdr: 52px; } }
+
+body:has(#requestView:not(.hidden)) { overflow: hidden; }
+html body #requestView.app { max-width: none; padding: 0; margin: 0; }
+html body #requestView .intro { display: none !important; }
+html body #requestView .request-layout { display: block !important; height: 0; }
+html body .app-header { position: fixed !important; top: 0; left: 0; right: 0; }
+
+/* Mapa a pantalla completa */
+html body #requestView .map-panel {
+  position: fixed !important; top: var(--hdr); right: 0; bottom: 0; left: 0;
+  width: auto !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  z-index: 1;
+}
+html body #requestView .map-panel #map,
+html body #requestView .map-panel #trackMap { height: 100% !important; min-height: 0 !important; border-radius: 0 !important; }
+html body #requestView .map-legend { display: none !important; }
+html body #requestView .map-title {
+  position: absolute; z-index: 500; top: 14px; right: 14px; left: auto;
+  max-width: min(320px, 60vw); border-radius: 14px !important;
+}
+
+/* Pedido y seguimiento: panel flotante */
+html body #requestView #requestForm,
+html body #requestView #tripStatusPanel {
+  position: fixed !important; z-index: 10; overflow-y: auto; overscroll-behavior: contain;
+  top: calc(var(--hdr) + 20px); left: 20px; bottom: auto;
+  width: 400px; max-height: calc(100dvh - var(--hdr) - 40px) !important;
+  margin: 0 !important; padding: 22px !important;
+  border: 1px solid var(--line) !important; border-radius: 24px !important;
+  box-shadow: 0 24px 60px rgba(15, 25, 35, .22) !important;
+  scrollbar-width: thin;
+}
+html body #requestView #tripStatusPanel:not(.active) { display: none; }
+
+/* Encabezado del pedido como en la presentación */
+html body #requestForm .panel-heading { margin-bottom: 14px; }
+html body #requestForm .panel-heading h2 { font-size: 24px !important; font-weight: 700 !important; letter-spacing: -.02em; }
+html body #requestForm .panel-heading p { display: none; }
+
+/* Direcciones como filas, sin etiquetas encima */
+html body #requestForm .field:not(.service-field) > label {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+}
+html body #requestForm .field:not(.service-field) { margin-bottom: 8px !important; }
+html body #requestForm .input-wrap {
+  min-height: 50px; border: 1px solid transparent !important; border-radius: 14px !important;
+  background: var(--soft, #f2f4f7) !important;
+}
+html[data-theme="dark"] body #requestForm .input-wrap { background: #1a2633 !important; }
+html body #requestForm .input-wrap:focus-within { border-color: #e8003d !important; background: transparent !important; }
+html body #requestForm .input-wrap input { background: transparent !important; border: 0 !important; font-size: 15px; font-weight: 500; }
+
+/* Servicios: tarjetas con ícono, nombre y precio */
+html body .service-options { display: grid; gap: 8px; }
+html body .service-option {
+  display: grid !important; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px;
+  width: 100%; min-height: 64px; padding: 10px 14px !important; text-align: left;
+  border: 1.5px solid var(--line) !important; border-radius: 16px !important; transform: none !important;
+}
+html body .service-option::before {
+  content: ""; width: 44px; height: 32px; border-radius: 10px; background-color: var(--soft, #f2f4f7);
+  background-repeat: no-repeat; background-position: center; background-size: 26px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101820' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 16V11l2-5h10l2 5v5'/%3E%3Cpath d='M3 16h18v2H3z'/%3E%3Ccircle cx='7.5' cy='13' r='1'/%3E%3Ccircle cx='16.5' cy='13' r='1'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .service-option::before { background-color: #1a2633; filter: invert(1); }
+html body .service-option strong { display: block; font-size: 15px; }
+html body .service-option small { display: block; margin-top: 2px; font-size: 12px; opacity: .75; }
+html body .service-option b { font-size: 16px; font-weight: 700; }
+html body .service-option.selected { border-color: #e8003d !important; background: rgba(232, 0, 61, .05) !important; box-shadow: none !important; }
+html body .service-field > label { margin-top: 6px; }
+
+/* Botón principal grande */
+html body #requestForm .form-actions { position: sticky; bottom: -22px; margin: 14px -22px -22px; padding: 12px 22px 22px; background: inherit; }
+html body #requestButton { width: 100%; min-height: 54px; font-size: 16px !important; letter-spacing: 0 !important; border-radius: 16px !important; }
+html body #requestForm .form-note { font-size: 11px; opacity: .7; margin-top: 10px; }
+
+/* Celular: hoja inferior con manija */
+@media (max-width: 700px) {
+  html body #requestView #requestForm,
+  html body #requestView #tripStatusPanel {
+    top: auto; left: 0; right: 0; bottom: 0; width: auto;
+    max-height: 66dvh !important; padding: 26px 18px 18px !important;
+    border-radius: 26px 26px 0 0 !important; border-bottom: 0 !important;
+    box-shadow: 0 -16px 40px rgba(15, 25, 35, .22) !important;
+    padding-bottom: max(18px, env(safe-area-inset-bottom)) !important;
+    animation: uiSheetUp .45s var(--ui-ease) both;
+  }
+  html body #requestView #requestForm::before,
+  html body #requestView #tripStatusPanel::before {
+    content: ""; position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px;
+    border-radius: 99px; background: var(--line);
+  }
+  html body #requestForm .form-actions { bottom: calc(-1 * max(18px, env(safe-area-inset-bottom))); margin: 12px -18px -18px; padding: 10px 18px max(18px, env(safe-area-inset-bottom)); }
+  html body #requestForm .form-note { display: none; }
+  html body #requestView .map-title { top: 10px; right: 10px; }
+}
+
+/* Micrófono de Livi: arriba a la derecha sobre el mapa, para no tapar el pedido */
+html body:has(#requestView:not(.hidden)) #liviButton { top: calc(var(--hdr) + 86px) !important; bottom: auto !important; right: 14px !important; }
+@media (min-width: 701px) {
+  html body:has(#requestView:not(.hidden)) #liviButton { top: auto !important; bottom: 24px !important; right: 24px !important; }
+}
+
+/* Seguimiento: más claro y con jerarquía */
+html body #tripStatusPanel .panel-heading h2 { font-size: 24px !important; font-weight: 700 !important; letter-spacing: -.02em; }
+html body #tripStatusPanel .panel-heading .step { display: none; }
+html body #tripStatusPanel .status-row { border-radius: 14px !important; padding: 14px 16px !important; }
+html body #tripStatusPanel .status-row strong { font-size: 15px !important; }
+html body #tripStatusPanel .route-label { text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; font-weight: 600 !important; }
+html body #tripStatusPanel .route-address { font-size: 15px !important; }
+html body #tripStatusPanel .driver-card { padding: 14px !important; border: 1px solid var(--line) !important; border-radius: 16px !important; }
+html body #tripStatusPanel .driver-avatar { width: 48px !important; height: 48px !important; border-radius: 50% !important; font-size: 18px !important; }
+html body #tripStatusPanel .inline-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; }
+html body #tripStatusPanel .inline-actions .btn {
+  min-height: 48px; border-radius: 14px !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 14px !important; font-weight: 600 !important;
+}
+html body #inlineCancelTrip { background: transparent !important; color: #e8003d !important; border: 1.5px solid #e8003d !important; box-shadow: none !important; }
