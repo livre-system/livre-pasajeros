@@ -610,7 +610,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         <div class="route-box"><div class="field"><label for="origin">Punto de partida</label><div class="input-wrap"><span class="marker"></span><input id="origin" required minlength="3" autocomplete="street-address" placeholder="Punto de partida"><button id="locatePassenger" class="locate-button" type="button" aria-label="Usar mi ubicación" title="Usar mi ubicación"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg></button></div></div>
         <div class="field"><label for="destination">Destino</label><div class="input-wrap destination"><span class="marker"></span><input id="destination" required minlength="3" autocomplete="street-address" placeholder="Destino"></div></div><div id="extraDestinations"></div></div><button id="addDestinationBtn" class="btn livre-button-secondary" type="button">+ Agregar dirección</button>
         <div class="field service-field"><label>Servicio</label><div id="serviceOptions" class="service-options" aria-live="polite"><span class="service-empty">Completá origen y destino para elegir.</span></div></div>
-        <output id="fare" class="sr-only" data-value=""></output>
+        <div id="contactBox" class="contact-box"><span class="contact-head">Tus datos para el conductor</span><div class="contact-row"><label class="sr-only" for="contactName">Tu nombre</label><input id="contactName" maxlength="40" autocomplete="given-name" placeholder="Tu nombre"><label class="sr-only" for="contactPhone">Tu celular</label><input id="contactPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Tu celular"></div></div><output id="fare" class="sr-only" data-value=""></output>
         <div id="requestError" class="error hidden" role="alert"></div>
         <div class="form-actions"><button class="btn livre-button-primary" id="requestButton" type="submit">Solicitar viaje</button></div>
         <p class="form-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 10v6m0-9h.01"></path></svg><span>Tu solicitud se procesa de forma segura. No compartimos tus datos con proveedores externos.</span></p>
@@ -622,7 +622,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
           <div><h2 id="inlineTripTitle">Tu viaje</h2><p style="margin:5px 0 0;color:var(--muted);font-size:12px">Seguimiento</p></div>
           <span class="step">EN CURSO</span>
         </div>
-        <div id="inlineTrackStatus" class="status-row waiting"><strong>Consultando viaje…</strong><span>●</span></div>
+        <div class="trip-steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="trip-steps-labels" aria-hidden="true"><span>Buscando</span><span>En camino</span><span>Afuera</span><span>En viaje</span></div><div id="inlineTrackStatus" class="status-row waiting"><strong>Consultando viaje…</strong><span>●</span></div>
         <div class="route-list" style="margin:16px 0 14px">
           <div class="route-item"><span class="route-marker"></span><div><span class="route-label">Salida</span><span id="inlineTrackOrigin" class="route-address">—</span></div></div>
           <div class="route-item"><span class="route-marker"></span><div><span class="route-label">Destino</span><span id="inlineTrackDestination" class="route-address">—</span></div></div>
@@ -762,6 +762,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       // ── Render de estado: segunda pantalla (stand-by) ──
       function renderStatus(status){const node=$('trackStatus');node.className='status-row '+(['cancelled','lost','conflict'].includes(status)?'cancelled':(['pending','searching','scheduled'].includes(status)?'waiting':''));node.innerHTML='<strong>'+escapeHtml(statusLabels[status]||'Estado no disponible')+'</strong><span>●</span>';const cancel=$('cancelTrip');const locked=['completed','cancelled'].includes(status);setButton(cancel,status==='cancelled'?'Viaje cancelado':'Cancelar viaje',locked);}
 
+      const statusHints={pending:'Estamos avisando a los conductores cercanos.',searching:'Estamos avisando a los conductores cercanos.',scheduled:'Te avisamos cuando se acerque la hora.',assigned:'Tu conductor ya aceptó el viaje.',arriving:'Está yendo a buscarte.',waiting:'Salí, te está esperando afuera.',in_progress:'Que disfrutes el viaje.',completed:'Gracias por viajar con Livre.'};
       // ── Render de estado: panel inline ──
       function renderInlineStatus(status){
         const node=$('inlineTrackStatus');
@@ -769,7 +770,8 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         const isNeg=['cancelled','lost','conflict'].includes(status);
         const isSearch=['pending','searching','scheduled'].includes(status);
         node.className='status-row '+(isNeg?'cancelled':isSearch?'waiting':isArrived?'arrived':'');
-        node.innerHTML='<strong>'+escapeHtml(statusLabels[status]||'Estado no disponible')+'</strong><span>●</span>';
+        node.innerHTML='<i class="status-pulse" aria-hidden="true"></i><div class="status-copy"><strong>'+escapeHtml(statusLabels[status]||'Estado no disponible')+'</strong>'+(statusHints[status]?'<small>'+escapeHtml(statusHints[status])+'</small>':'')+'</div>';
+        $('tripStatusPanel').dataset.status=status||'';
         const cancel=$('inlineCancelTrip');
         const locked=['completed','cancelled'].includes(status);
         setButton(cancel,status==='cancelled'?'Viaje cancelado':'Cancelar viaje',locked);
@@ -1064,11 +1066,20 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         actions.before(mpBtn);
       }
 
+      const CONTACT_KEY='livre.passenger.contact.v1';
+      function readContact(){return{name:String($('contactName')?.value||'').trim().split(/\s+/)[0]||'',phone:String($('contactPhone')?.value||'').trim()}}
+      function saveContact(c){try{localStorage.setItem(CONTACT_KEY,JSON.stringify(c))}catch(_){}}
+      function fillContact(){let c={};try{c=JSON.parse(localStorage.getItem(CONTACT_KEY)||'{}')||{}}catch(_){}const u=passengerSession?.user||{};const n=$('contactName'),p=$('contactPhone');if(n&&!n.value)n.value=c.name||String(u.name||'').trim().split(/\s+/)[0]||'';if(p&&!p.value)p.value=c.phone||u.phone||''}
+      fillContact();
       async function submitTripRequest(){
         const origin=$('origin').value.trim(),destination=$('destination').value.trim();
         const fare=Number(currentQuote?.fare),serviceTypeId=Number(currentQuote?.selected_service_type_id||currentQuote?.service_type_id);
         if(!Number.isFinite(fare)||fare<=0||!Number.isFinite(serviceTypeId)){showRequestError('Elegí Livre Ahorro o Livre Premium para continuar.');return}
-        const passengerName=passengerSession?.user?.name||'Pasajero web';
+        const contact=readContact();
+        if(contact.phone.replace(/\D/g,'').length<8){showRequestError('Dejanos tu celular para que el conductor pueda comunicarse con vos.');$('contactPhone').focus();return}
+        if(!contact.name){showRequestError('Decinos tu nombre para que el conductor sepa a quién busca.');$('contactName').focus();return}
+        saveContact(contact);
+        const passengerName=contact.name||passengerSession?.user?.name||'Pasajero web';
         const passengerIdentity=passengerSession?.user?.whatsapp_user||passengerSession?.user?.phone||'web';
         let response=null,data=null;
         setButton($('requestButton'),serviceTypeId===2?'Creando solicitud…':'Enviando solicitud…',true);
@@ -1080,7 +1091,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
             if(tr.ok){const t=await tr.json();if(!['completed','cancelled','lost'].includes(t.status)){throw Error('Ya tenés un viaje abierto. Terminalo o cancelalo antes de pedir otro.')}}
             else if(tr.status===404){clearActiveTrip()}
           }
-          response=await fetch(API+'/mobility/requests',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({origin,destination,extra_destinations:extraDestinations(),passenger:passengerName,whatsapp_user:passengerIdentity,source:'passenger',fare,service_type_id:serviceTypeId,activity_type:'real',payment_method:serviceTypeId===2?'pending':'cash'})});
+          response=await fetch(API+'/mobility/requests',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({origin,destination,extra_destinations:extraDestinations(),passenger:passengerName,passenger_phone:contact.phone,whatsapp_user:passengerIdentity,source:'passenger',fare,service_type_id:serviceTypeId,activity_type:'real',payment_method:serviceTypeId===2?'pending':'cash'})});
           data=await response.json();
           if(response.status===401){
             clearExpiredPassengerSession();
@@ -1777,6 +1788,6 @@ body{padding-bottom:90px}
   window.maybePassengerTour=maybeShow;
 })();
 </script>
-<link rel="stylesheet" href="css/ui-refresh.css?v=ui-20261219-4">
+<link rel="stylesheet" href="css/ui-refresh.css?v=ui-20261219-5">
 </body>
 </html>

@@ -519,3 +519,103 @@ html body #requestForm .route-box .input-wrap input { flex: 1; min-width: 0; wid
   html body #requestView .map-title { bottom: auto !important; top: 16px !important; left: 50% !important; right: auto !important; transform: translateX(-50%); }
 }
 html body #requestView .map-title { border: 1px solid rgba(140, 146, 156, .2) !important; }
+
+/* ═══════════════════════════════════════════════════════════════
+   v5: datos de contacto y seguimiento renovado
+═══════════════════════════════════════════════════════════════ */
+/* Tus datos para el conductor */
+html body #requestForm .contact-box { margin-top: 16px; }
+html body #requestForm .contact-head { display: block; margin: 0 0 10px 2px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted, #8a8f98); }
+html body #requestForm .contact-row { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; }
+html body #requestForm .contact-row input {
+  height: 50px; padding: 0 16px; border-radius: 16px; border: 1px solid transparent; background: #f2f4f7;
+  font: inherit; font-size: 15px; font-weight: 600; color: inherit; outline: none; transition: border-color .2s, box-shadow .2s; min-width: 0;
+}
+html[data-theme="dark"] body #requestForm .contact-row input { background: #191b20; border-color: rgba(255, 255, 255, .05); color: #f2f3f5; }
+html body #requestForm .contact-row input::placeholder { font-weight: 500; color: #7a808a; }
+html body #requestForm .contact-row input:focus { border-color: rgba(232, 0, 61, .55); box-shadow: 0 0 0 4px rgba(232, 0, 61, .12); }
+
+/* Seguimiento: sin el subtítulo ni la caja amarilla */
+html body #tripStatusPanel .panel-heading { display: block !important; margin: 0 0 16px !important; }
+html body #tripStatusPanel .panel-heading p { display: none !important; }
+html body #tripStatusPanel .panel-heading h2 { font-size: 28px !important; margin: 0 !important; }
+html body #tripStatusPanel .panel-heading::before {
+  content: "Viaje en curso"; display: inline-flex; margin-bottom: 6px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+}
+
+/* Barra de progreso en 4 pasos */
+html body #tripStatusPanel .trip-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 6px; }
+html body #tripStatusPanel .trip-steps i { height: 4px; border-radius: 99px; background: rgba(140, 146, 156, .22); overflow: hidden; position: relative; }
+html body #tripStatusPanel .trip-steps i::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ui-ease); }
+html body #tripStatusPanel .trip-steps-labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; font-size: 11px; font-weight: 600; color: var(--muted, #8a8f98); }
+html body #tripStatusPanel:is([data-status="pending"], [data-status="searching"], [data-status="scheduled"]) .trip-steps i:nth-child(1)::after { animation: uiStepLoad 1.6s ease-in-out infinite; }
+html body #tripStatusPanel:is([data-status="assigned"], [data-status="arriving"], [data-status="waiting"], [data-status="in_progress"], [data-status="completed"]) .trip-steps i:nth-child(1)::after,
+html body #tripStatusPanel:is([data-status="assigned"], [data-status="arriving"], [data-status="waiting"], [data-status="in_progress"], [data-status="completed"]) .trip-steps i:nth-child(2)::after,
+html body #tripStatusPanel:is([data-status="waiting"], [data-status="in_progress"], [data-status="completed"]) .trip-steps i:nth-child(3)::after,
+html body #tripStatusPanel:is([data-status="in_progress"], [data-status="completed"]) .trip-steps i:nth-child(4)::after { transform: scaleX(1); }
+@keyframes uiStepLoad { 0% { transform: scaleX(0); transform-origin: left } 50% { transform: scaleX(1); transform-origin: left } 51% { transform-origin: right } 100% { transform: scaleX(0); transform-origin: right } }
+
+/* Estado principal: grande, con punto que late */
+html body #tripStatusPanel .status-row,
+html body #tripStatusPanel .status-row.waiting,
+html body #tripStatusPanel .status-row.arrived,
+html body #tripStatusPanel .status-row.cancelled {
+  display: flex !important; align-items: center; gap: 14px; justify-content: flex-start !important;
+  padding: 16px !important; border-radius: 20px !important; border: 1px solid rgba(255, 255, 255, .05) !important;
+  background: #191b20 !important; color: #f2f3f5 !important; box-shadow: none !important;
+}
+html[data-theme="light"] body #tripStatusPanel .status-row { background: #f2f4f7 !important; color: #15181d !important; border-color: transparent !important; }
+html body #tripStatusPanel .status-row > span { display: none !important; }
+html body #tripStatusPanel .status-pulse { position: relative; flex: none; width: 14px; height: 14px; margin: 0 4px; border-radius: 50%; background: var(--accent); }
+html body #tripStatusPanel .status-pulse::before,
+html body #tripStatusPanel .status-pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); animation: uiRadar 2s ease-out infinite; }
+html body #tripStatusPanel .status-pulse::after { animation-delay: 1s; }
+@keyframes uiRadar { from { transform: scale(1); opacity: .5 } to { transform: scale(3.4); opacity: 0 } }
+html body #tripStatusPanel .status-row.arrived .status-pulse,
+html body #tripStatusPanel .status-row.arrived .status-pulse::before,
+html body #tripStatusPanel .status-row.arrived .status-pulse::after { background: #1f9e66; }
+html body #tripStatusPanel .status-row.cancelled .status-pulse::before,
+html body #tripStatusPanel .status-row.cancelled .status-pulse::after { animation: none; }
+html body #tripStatusPanel .status-copy strong { display: block; font-family: var(--display); font-variation-settings: "wdth" 110; font-size: 19px !important; font-weight: 800; letter-spacing: -.01em; color: inherit !important; }
+html body #tripStatusPanel .status-copy small { display: block; margin-top: 3px; font-size: 13px; color: var(--muted, #8a8f98); }
+
+/* Recorrido con la misma línea que el pedido */
+html body #tripStatusPanel .route-list {
+  position: relative; margin: 12px 0 !important; padding: 6px 0 !important; border-radius: 20px;
+  background: #191b20; border: 1px solid rgba(255, 255, 255, .05);
+}
+html[data-theme="light"] body #tripStatusPanel .route-list { background: #f2f4f7; border-color: transparent; }
+html body #tripStatusPanel .route-list::before { content: ""; position: absolute; left: 22px; top: 30px; bottom: 30px; border-left: 2px dotted rgba(140, 146, 156, .55); }
+html body #tripStatusPanel .route-item { display: flex !important; align-items: center; gap: 16px; padding: 10px 16px 10px 17px !important; border: 0 !important; margin: 0 !important; }
+html body #tripStatusPanel .route-item + .route-item { border-top: 1px solid rgba(140, 146, 156, .14) !important; margin-left: 46px !important; padding-left: 0 !important; }
+html body #tripStatusPanel .route-item + .route-item .route-marker { margin-left: -29px; }
+html body #tripStatusPanel .route-marker {
+  position: relative !important; flex: none; width: 12px !important; height: 12px !important; border: 0 !important; border-radius: 50% !important;
+  background: #f2f3f5 !important; box-shadow: 0 0 0 4px rgba(242, 243, 245, .16) !important; z-index: 1; left: auto !important; top: auto !important;
+}
+html[data-theme="light"] body #tripStatusPanel .route-marker { background: #15181d !important; box-shadow: 0 0 0 4px rgba(21, 24, 29, .12) !important; }
+html body #tripStatusPanel .route-item + .route-item .route-marker { border-radius: 3px !important; background: var(--accent) !important; box-shadow: 0 0 0 4px rgba(232, 0, 61, .22) !important; }
+html body #tripStatusPanel .route-label { display: block; font-size: 11px !important; color: var(--muted, #8a8f98) !important; }
+html body #tripStatusPanel .route-address { display: block; font-weight: 600 !important; }
+
+/* Tarjeta del conductor */
+html body #tripStatusPanel .driver-card:not(.hidden) {
+  display: flex !important; align-items: center; gap: 14px; background: linear-gradient(135deg, rgba(232, 0, 61, .14), rgba(232, 0, 61, .03)) !important;
+  border: 1px solid rgba(232, 0, 61, .3) !important; animation: uiPop .35s var(--ui-ease) both;
+}
+html body #tripStatusPanel .driver-avatar { background: var(--accent) !important; color: #fff !important; font-family: var(--display); font-weight: 800 !important; }
+html body #tripStatusPanel .driver-card strong { display: block; font-size: 17px; }
+html body #tripStatusPanel .driver-card span { font-size: 13px; color: var(--muted, #8a8f98); }
+html body #tripStatusPanel .updated { font-size: 12px; color: var(--muted, #8a8f98); }
+
+/* Mensajes como tarjeta */
+html body #tripStatusPanel .chat { margin-top: 16px !important; padding: 14px !important; border-radius: 20px !important; background: #191b20 !important; border: 1px solid rgba(255, 255, 255, .05) !important; }
+html[data-theme="light"] body #tripStatusPanel .chat { background: #f2f4f7 !important; border-color: transparent !important; }
+html body #tripStatusPanel .chat-head strong { font-size: 14px; }
+html body #tripStatusPanel .messages .notice { background: transparent !important; border: 0 !important; padding: 6px 0 !important; color: var(--muted, #8a8f98) !important; }
+html[data-theme="dark"] body #tripStatusPanel .chat-form input { background: #0e0f12 !important; border-color: rgba(255, 255, 255, .06) !important; color: #f2f3f5 !important; }
+
+/* El cartel de recorrido del pedido no se muestra durante el viaje */
+html body:has(#tripStatusPanel.active) #requestView .map-title { display: none !important; }
+html body #tripStatusPanel .route-marker::before, html body #tripStatusPanel .route-marker::after,
+html body #tripStatusPanel .route-item::before, html body #tripStatusPanel .route-item::after { display: none !important; }
