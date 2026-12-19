@@ -5,7 +5,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wdth,wght@62..125,500..800&display=swap" rel="stylesheet">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <style id="no-zoom">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+  <script>/* Pantalla fija: sin zoom por pellizco ni doble toque (los mapas conservan su propio zoom). */(function(){var stop=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,stop,{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1&&!(e.target.closest&&e.target.closest('.leaflet-container')))e.preventDefault()},{passive:false});})();</script>
   <meta name="theme-color" content="#101820">
   <meta name="description" content="Seguimiento seguro de viajes Livre en Bahía Blanca">
   <meta name="referrer" content="no-referrer">
@@ -455,7 +457,7 @@
       /* El mapa conserva el gesto propio de Leaflet; fuera del mapa se bloquea
          el doble toque que Safari/Chrome interpreta como zoom de página. */
       html, body { touch-action: manipulation }
-      #trackMap { touch-action: pan-x pan-y pinch-zoom }
+      #trackMap { touch-action: none }
       .form-panel { padding: 20px; border-radius: 18px }
       .panel-heading { margin-bottom: 16px }
       .panel-heading h2 { font-size: 19px }
