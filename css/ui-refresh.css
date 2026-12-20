@@ -619,3 +619,22 @@ html[data-theme="dark"] body #tripStatusPanel .chat-form input { background: #0e
 html body:has(#tripStatusPanel.active) #requestView .map-title { display: none !important; }
 html body #tripStatusPanel .route-marker::before, html body #tripStatusPanel .route-marker::after,
 html body #tripStatusPanel .route-item::before, html body #tripStatusPanel .route-item::after { display: none !important; }
+
+/* ── Bienvenida de Livi: origen y destino ───────────────────── */
+html body .livi-route { width: min(380px, 90vw); margin-top: 22px; display: grid; gap: 12px; animation: uiRise .5s var(--ui-ease) .25s both; }
+html body .livi-route-card { position: relative; border: 1px solid #2a2e35; border-radius: 22px; background: #16181d; box-shadow: 0 16px 40px rgba(0, 0, 0, .45); overflow: hidden; }
+html body .livi-route-card::before { content: ""; position: absolute; left: 23px; top: 30px; bottom: 30px; border-left: 2px dotted #4a4f58; }
+html body .livi-route-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 8px 0 16px; }
+html body .livi-route-row + .livi-route-row { border-top: 1px solid #2a2e35; margin-left: 44px; padding-left: 0; }
+html body .livi-route-row + .livi-route-row .livi-route-dot { position: absolute; left: -28px; }
+html body .livi-route-dot { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; position: relative; z-index: 1; }
+html body .livi-route-dot.is-origin { background: #f2f3f5; box-shadow: 0 0 0 4px rgba(242, 243, 245, .15); }
+html body .livi-route-dot.is-destination { background: #e8003d; border-radius: 4px; box-shadow: 0 0 0 4px rgba(232, 0, 61, .2); }
+html body .livi-route-row input { flex: 1; min-width: 0; height: 56px; border: 0 !important; background: transparent !important; color: #f2f3f5 !important; font: 500 17px Inter, system-ui, sans-serif; outline: none; box-shadow: none !important; padding: 0; text-align: left; }
+html body .livi-route-row input::placeholder { color: #8a9099; }
+html body .livi-route-card:focus-within { border-color: #e8003d; box-shadow: 0 0 0 4px rgba(232, 0, 61, .18), 0 16px 40px rgba(0, 0, 0, .45); }
+html body .livi-route-locate { flex: 0 0 auto; width: 42px; height: 42px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(232, 0, 61, .14); color: #e8003d; cursor: pointer; }
+html body .livi-route-locate:active { transform: scale(.94); }
+html body .livi-route-go { height: 56px; border: 0; border-radius: 999px; background: #e8003d; color: #fff; font: 700 17px Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 12px 30px rgba(232, 0, 61, .35); }
+html body .livi-route-go::after { content: " →"; }
+html body .livi-route-go:active { transform: scale(.98); }
