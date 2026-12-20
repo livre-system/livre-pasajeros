@@ -6,7 +6,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wdth,wght@62..125,500..800&display=swap" rel="stylesheet">
   <script src="assets/livre-sound.js?v=2" data-base="assets/audio/"></script>
-  <script src="assets/livre-address-suggest.js?v=1"></script>
+  <script src="assets/livre-address-suggest.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <style id="no-zoom">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
   <script>/* Pantalla fija: sin zoom por pellizco ni doble toque (los mapas conservan su propio zoom). */(function(){var stop=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,stop,{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1&&!(e.target.closest&&e.target.closest('.leaflet-container')))e.preventDefault()},{passive:false});})();</script>
@@ -1670,7 +1670,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       async function liviIntroTripOpen(){const t=loadActiveTrip();if(!t?.token)return false;try{const r=await fetch(API+'/mobility/tracking/'+encodeURIComponent(t.token),{cache:'no-store'});if(!r.ok)return false;const d=await r.json();return !['completed','cancelled','lost'].includes(d.status)}catch(_){return false}}
       // El origen de la bienvenida copia la ubicación detectada mientras el pasajero no lo cambie a mano.
       let liviOriginEdited=false,liviOriginTimer=0;
-      function liviSyncOrigin(){const box=$('liviAskOrigin'),main=$('origin');if(!box||!main||liviOriginEdited||document.activeElement===box)return;const v=main.value.trim();box.value=v==='Ubicación actual'?'':v;box.placeholder=main.placeholder&&/buscando/i.test(main.placeholder)?'Buscando tu ubicación…':'¿Dónde te buscamos?'}
+      function liviSyncOrigin(){const box=$('liviAskOrigin'),main=$('origin');if(!box||!main||liviOriginEdited||document.activeElement===box)return;const v=main.value.trim();box.value=/^ubicaci[oó]n actual/i.test(v)?'':v;box.placeholder=main.placeholder&&/buscando/i.test(main.placeholder)?'Buscando tu ubicación…':'¿Dónde te buscamos?'}
       function liviIntroShow(){const o=$('liviIntro');o.classList.remove('hidden','is-in');requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('is-in')));$('liviAskInput').value='';liviOriginEdited=false;liviSyncOrigin();clearInterval(liviOriginTimer);liviOriginTimer=setInterval(()=>{if($('liviIntro').classList.contains('hidden')){clearInterval(liviOriginTimer);return}liviSyncOrigin()},500);liviIntroTyping('Hola, soy Livi. ¿A dónde vas?')}
       function liviTypeInto(el,text,done){el.value='';let i=0;const tick=()=>{el.value=text.slice(0,++i);if(i<text.length)setTimeout(tick,32);else done?.()};tick()}
       function liviFillTrip(destination,origin){const main=$('origin');if(origin&&origin!==main.value.trim()){main.value=origin;delete main.dataset.locationText;}liviTypeInto($('destination'),destination,()=>{refreshQuote();previewRoute()});if(!main.value.trim())requestPassengerLocation();}
@@ -1824,6 +1824,6 @@ body{padding-bottom:90px}
   window.maybePassengerTour=maybeShow;
 })();
 </script>
-<link rel="stylesheet" href="css/ui-refresh.css?v=ui-20261220-sug1">
+<link rel="stylesheet" href="css/ui-refresh.css?v=ui-20261220-sug2">
 </body>
 </html>
