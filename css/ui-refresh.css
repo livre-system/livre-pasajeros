@@ -638,3 +638,17 @@ html body .livi-route-locate:active { transform: scale(.94); }
 html body .livi-route-go { height: 56px; border: 0; border-radius: 999px; background: #e8003d; color: #fff; font: 700 17px Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 12px 30px rgba(232, 0, 61, .35); }
 html body .livi-route-go::after { content: " →"; }
 html body .livi-route-go:active { transform: scale(.98); }
+
+/* ── Lista de direcciones sugeridas ─────────────────────────── */
+.lv-suggest { position: fixed; z-index: 5000; max-height: 280px; overflow: auto; padding: 6px; border: 1px solid #2a2e35; border-radius: 18px; background: #16181d; box-shadow: 0 18px 44px rgba(0, 0, 0, .5); }
+.lv-suggest[hidden] { display: none; }
+.lv-suggest-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 12px; border: 0; border-radius: 12px; background: transparent; color: #f2f3f5; text-align: left; cursor: pointer; font: inherit; }
+.lv-suggest-item + .lv-suggest-item { margin-top: 2px; }
+.lv-suggest-item:hover, .lv-suggest-item.is-active, .lv-suggest-item:active { background: #22252c; }
+.lv-suggest-pin { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; background: rgba(232, 0, 61, .14) no-repeat center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8003d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E"); }
+.lv-suggest-text { display: grid; gap: 2px; min-width: 0; }
+.lv-suggest-text strong { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-suggest-text small { font-size: 13px; color: #8a9099; }
+html[data-theme="light"] .lv-suggest { background: #fff; border-color: #e3e8ef; box-shadow: 0 18px 44px rgba(15, 25, 35, .16); }
+html[data-theme="light"] .lv-suggest-item { color: #0f1923; }
+html[data-theme="light"] .lv-suggest-item:hover, html[data-theme="light"] .lv-suggest-item.is-active { background: #f3f5f8; }

@@ -6,6 +6,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wdth,wght@62..125,500..800&display=swap" rel="stylesheet">
   <script src="assets/livre-sound.js?v=2" data-base="assets/audio/"></script>
+  <script src="assets/livre-address-suggest.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <style id="no-zoom">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
   <script>/* Pantalla fija: sin zoom por pellizco ni doble toque (los mapas conservan su propio zoom). */(function(){var stop=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,stop,{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1&&!(e.target.closest&&e.target.closest('.leaflet-container')))e.preventDefault()},{passive:false});})();</script>
@@ -611,7 +612,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       <form id="requestForm" class="panel form-panel" novalidate>
         <div class="panel-heading"><div><span class="hello-eyebrow">Viaja Livre</span><h2>¿A dónde vas?</h2><p>Completá los datos para enviar la solicitud.</p></div><span class="step">DATOS DEL VIAJE</span></div>
         <div id="placeChips" class="place-chips" aria-label="Lugares guardados"></div>
-        <div class="route-box"><div class="field"><label for="origin">Punto de partida</label><div class="input-wrap"><span class="marker"></span><input id="origin" required minlength="3" autocomplete="street-address" placeholder="Punto de partida"><button id="locatePassenger" class="locate-button" type="button" aria-label="Usar mi ubicación" title="Usar mi ubicación"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg></button></div></div>
+        <div class="route-box" data-suggest-anchor><div class="field"><label for="origin">Punto de partida</label><div class="input-wrap"><span class="marker"></span><input id="origin" required minlength="3" autocomplete="street-address" placeholder="Punto de partida"><button id="locatePassenger" class="locate-button" type="button" aria-label="Usar mi ubicación" title="Usar mi ubicación"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg></button></div></div>
         <div class="field"><label for="destination">Destino</label><div class="input-wrap destination"><span class="marker"></span><input id="destination" required minlength="3" autocomplete="street-address" placeholder="Destino"></div></div><div id="extraDestinations"></div></div><button id="addDestinationBtn" class="btn livre-button-secondary" type="button">+ Agregar dirección</button>
         <div class="field service-field"><label>Servicio</label><div id="serviceOptions" class="service-options" aria-live="polite"><span class="service-empty">Completá origen y destino para elegir.</span></div></div>
         <div id="contactBox" class="contact-box"><span class="contact-head">Tus datos para el conductor</span><div class="contact-row"><label class="sr-only" for="contactName">Tu nombre</label><input id="contactName" maxlength="40" autocomplete="given-name" placeholder="Tu nombre"><label class="sr-only" for="contactPhone">Tu celular</label><input id="contactPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Tu celular"></div></div><output id="fare" class="sr-only" data-value=""></output>
@@ -764,6 +765,8 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       function gpsOrigin(){const o=$('origin');const lat=Number(o?.dataset.locationLat),lng=Number(o?.dataset.locationLng);if(!o?.dataset.locationText||o.value.trim()!==o.dataset.locationText||!Number.isFinite(lat)||!Number.isFinite(lng))return{};return{origin_latitude:lat,origin_longitude:lng}}
       async function refreshQuote(){ensureLocalityInputs();const origin=$('origin').value.trim(),destination=$('destination').value.trim();currentQuote=null;$('fare').dataset.value='';$('requestError').classList.add('hidden');$('serviceOptions').classList.remove('is-loading');renderServiceOptions();setButton($('requestButton'),'Solicitar viaje',true);if(origin.length<3||destination.length<3)return;const sequence=++quoteRequestSequence;$('serviceOptions').classList.add('is-loading');$('routeStatus').textContent='Buscando servicios…';try{const response=await fetch(API+'/mobility/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({origin,destination,extra_destinations:extraDestinations(),...gpsOrigin()})});const data=await response.json();if(sequence!==quoteRequestSequence)return;if(!response.ok)throw Error(data.detail||'No pudimos calcular los servicios');currentQuote={...data,origin,destination,selected_service_type_id:data.service_type_id};$('serviceOptions').classList.remove('is-loading');renderServiceOptions(data.options);$('fare').dataset.value=String(data.fare);drawQuoteRoute(data);setButton($('requestButton'),'Solicitar viaje',!canSubmitTrip())}catch(error){if(sequence!==quoteRequestSequence)return;clearRoutePreview();$('routeStatus').textContent='Revisá las direcciones';$('serviceOptions').classList.remove('is-loading');renderServiceOptions();setButton($('requestButton'),'Solicitar viaje',true);showRequestError(error.message)}}
       ['blur'].forEach(eventName=>{['origin','destination'].forEach(id=>$(id).addEventListener(eventName,()=>{refreshQuote();previewRoute()}))});
+      // Lista de direcciones al escribir (como en el dashboard).
+      ['origin','destination'].forEach(id=>window.LivreAddressSuggest?.attach($(id),{api:API,onPick:()=>{refreshQuote();previewRoute()}}));
       function setButton(button,label,disabled){button.disabled=disabled;button.textContent=label}
       function canSubmitTrip(){return Boolean(currentQuote&&Array.isArray(currentQuote.options)&&currentQuote.options.length>=2&&Number.isFinite(Number(currentQuote.selected_service_type_id)))}
 
@@ -1678,6 +1681,8 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         if(await liviIntroTripOpen())return;
         liviIntroShow();
         $('liviAskOrigin').addEventListener('input',()=>{liviOriginEdited=true});
+        window.LivreAddressSuggest?.attach($('liviAskOrigin'),{api:API,onPick:()=>{liviOriginEdited=true;$('liviAskInput').focus()}});
+        window.LivreAddressSuggest?.attach($('liviAskInput'),{api:API});
         $('liviAskLocate').addEventListener('click',()=>{liviOriginEdited=false;$('liviAskOrigin').value='';$('liviAskOrigin').placeholder='Buscando tu ubicación…';requestPassengerLocation()});
         $('liviAskForm').addEventListener('submit',e=>{e.preventDefault();const v=$('liviAskInput').value.trim();if(v.length<3){$('liviAskInput').focus();return}const o=$('liviAskOrigin').value.trim();liviIntroClose();liviFillTrip(v,liviOriginEdited&&o.length>=3?o:'')});
         $('liviIntroTalk').addEventListener('click',()=>{liviIntroClose();liviStart()});
@@ -1735,7 +1740,7 @@ body{padding-bottom:90px}
   <div class="livi-intro-stage"><span class="livi-intro-ring"></span><span class="livi-intro-ring"></span><span class="livi-intro-ring"></span><div class="livi-intro-orb"><div class="livi-intro-mascot livi-intro-mascot--video"><video id="liviIntroVideo" src="assets/livi-intro.webm" width="180" height="180" autoplay muted loop playsinline aria-label="Livi"></video><img id="liviIntroFallback" src="assets/livi-intro-fallback.png" width="180" height="180" alt="Livi" hidden></div></div></div>
   <p class="livi-intro-bubble" id="liviIntroText"></p>
   <form id="liviAskForm" class="livi-route" autocomplete="off">
-    <div class="livi-route-card">
+    <div class="livi-route-card" data-suggest-anchor>
       <div class="livi-route-row">
         <span class="livi-route-dot is-origin" aria-hidden="true"></span>
         <label class="sr-only" for="liviAskOrigin">Origen</label>
@@ -1819,6 +1824,6 @@ body{padding-bottom:90px}
   window.maybePassengerTour=maybeShow;
 })();
 </script>
-<link rel="stylesheet" href="css/ui-refresh.css?v=ui-20261220-livi2">
+<link rel="stylesheet" href="css/ui-refresh.css?v=ui-20261220-sug1">
 </body>
 </html>
