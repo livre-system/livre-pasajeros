@@ -10,20 +10,15 @@
     box.className = 'lv-suggest';
     box.setAttribute('role', 'listbox');
     box.hidden = true;
-    document.body.appendChild(box);
-    window.addEventListener('resize', place, { passive: true });
-    window.addEventListener('scroll', place, { passive: true, capture: true });
-    window.visualViewport?.addEventListener('resize', place);
-    window.visualViewport?.addEventListener('scroll', place);
     return box;
   }
+  // La lista va en la página, justo debajo del bloque de direcciones (no flotando):
+  // en el iPhone, con el teclado abierto, una lista flotante quedaba fuera de la vista.
   function place() {
-    if (!box || box.hidden || !active) return;
-    const r = active.input.getBoundingClientRect();
-    const anchor = active.input.closest('[data-suggest-anchor]')?.getBoundingClientRect() || r;
-    box.style.left = Math.round(anchor.left) + 'px';
-    box.style.width = Math.round(anchor.width) + 'px';
-    box.style.top = Math.round(r.bottom + 6) + 'px';
+    if (!box || !active) return;
+    const anchor = active.input.closest('[data-suggest-anchor]') || active.input.parentElement;
+    if (anchor && anchor.nextElementSibling !== box) anchor.insertAdjacentElement('afterend', box);
+    if (!box.hidden) requestAnimationFrame(() => box.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }));
   }
   function hide() { if (box) box.hidden = true; items = []; cursor = -1; }
   function labelOf(item) {
