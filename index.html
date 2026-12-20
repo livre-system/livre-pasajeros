@@ -1665,16 +1665,21 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       const SHOW_LIVI_INTRO=true;
       function liviIntroClose(){$('liviIntro').classList.add('hidden');setTimeout(()=>window.maybePassengerTour?.(),400)}
       async function liviIntroTripOpen(){const t=loadActiveTrip();if(!t?.token)return false;try{const r=await fetch(API+'/mobility/tracking/'+encodeURIComponent(t.token),{cache:'no-store'});if(!r.ok)return false;const d=await r.json();return !['completed','cancelled','lost'].includes(d.status)}catch(_){return false}}
-      function liviIntroShow(){const o=$('liviIntro');o.classList.remove('hidden','is-in');requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('is-in')));$('liviAskInput').value='';liviIntroTyping('Hola, soy Livi. ¿A dónde vas?')}
+      // El origen de la bienvenida copia la ubicación detectada mientras el pasajero no lo cambie a mano.
+      let liviOriginEdited=false,liviOriginTimer=0;
+      function liviSyncOrigin(){const box=$('liviAskOrigin'),main=$('origin');if(!box||!main||liviOriginEdited||document.activeElement===box)return;const v=main.value.trim();box.value=v==='Ubicación actual'?'':v;box.placeholder=main.placeholder&&/buscando/i.test(main.placeholder)?'Buscando tu ubicación…':'¿Dónde te buscamos?'}
+      function liviIntroShow(){const o=$('liviIntro');o.classList.remove('hidden','is-in');requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('is-in')));$('liviAskInput').value='';liviOriginEdited=false;liviSyncOrigin();clearInterval(liviOriginTimer);liviOriginTimer=setInterval(()=>{if($('liviIntro').classList.contains('hidden')){clearInterval(liviOriginTimer);return}liviSyncOrigin()},500);liviIntroTyping('Hola, soy Livi. ¿A dónde vas?')}
       function liviTypeInto(el,text,done){el.value='';let i=0;const tick=()=>{el.value=text.slice(0,++i);if(i<text.length)setTimeout(tick,32);else done?.()};tick()}
-      function liviFillTrip(destination){liviTypeInto($('destination'),destination,()=>{refreshQuote();previewRoute()});if(!$('origin').value.trim())requestPassengerLocation();}
+      function liviFillTrip(destination,origin){const main=$('origin');if(origin&&origin!==main.value.trim()){main.value=origin;delete main.dataset.locationText;}liviTypeInto($('destination'),destination,()=>{refreshQuote();previewRoute()});if(!main.value.trim())requestPassengerLocation();}
       window.liviIntroShow=liviIntroShow;
       function liviIntroTyping(text){const el=$('liviIntroText');el.textContent='';let i=0;const tick=()=>{el.textContent=text.slice(0,i++);if(i<=text.length)setTimeout(tick,28)};tick()}
       document.addEventListener('DOMContentLoaded',async()=>{
         if(!SHOW_LIVI_INTRO)return;
         if(await liviIntroTripOpen())return;
         liviIntroShow();
-        $('liviAskForm').addEventListener('submit',e=>{e.preventDefault();const v=$('liviAskInput').value.trim();if(v.length<3){$('liviAskInput').focus();return}liviIntroClose();liviFillTrip(v)});
+        $('liviAskOrigin').addEventListener('input',()=>{liviOriginEdited=true});
+        $('liviAskLocate').addEventListener('click',()=>{liviOriginEdited=false;$('liviAskOrigin').value='';$('liviAskOrigin').placeholder='Buscando tu ubicación…';requestPassengerLocation()});
+        $('liviAskForm').addEventListener('submit',e=>{e.preventDefault();const v=$('liviAskInput').value.trim();if(v.length<3){$('liviAskInput').focus();return}const o=$('liviAskOrigin').value.trim();liviIntroClose();liviFillTrip(v,liviOriginEdited&&o.length>=3?o:'')});
         $('liviIntroTalk').addEventListener('click',()=>{liviIntroClose();liviStart()});
       });
       document.addEventListener('DOMContentLoaded',()=>{$('liviButton').addEventListener('click',()=>{LIVI.conv?liviStop():liviStart()});liviSet('off','Livi inactiva')});
@@ -1729,10 +1734,21 @@ body{padding-bottom:90px}
 <div id="liviIntro" class="livi-intro hidden" role="dialog" aria-label="Bienvenida a Livi">
   <div class="livi-intro-stage"><span class="livi-intro-ring"></span><span class="livi-intro-ring"></span><span class="livi-intro-ring"></span><div class="livi-intro-orb"><div class="livi-intro-mascot livi-intro-mascot--video"><video id="liviIntroVideo" src="assets/livi-intro.webm" width="180" height="180" autoplay muted loop playsinline aria-label="Livi"></video><img id="liviIntroFallback" src="assets/livi-intro-fallback.png" width="180" height="180" alt="Livi" hidden></div></div></div>
   <p class="livi-intro-bubble" id="liviIntroText"></p>
-  <form id="liviAskForm" class="livi-ask" autocomplete="off">
-    <label class="sr-only" for="liviAskInput">¿A dónde vas?</label>
-    <input id="liviAskInput" maxlength="160" placeholder="¿A dónde vas?" required minlength="3">
-    <button type="submit" class="primary">Seguir</button>
+  <form id="liviAskForm" class="livi-route" autocomplete="off">
+    <div class="livi-route-card">
+      <div class="livi-route-row">
+        <span class="livi-route-dot is-origin" aria-hidden="true"></span>
+        <label class="sr-only" for="liviAskOrigin">Origen</label>
+        <input id="liviAskOrigin" maxlength="160" placeholder="¿Dónde te buscamos?">
+        <button type="button" id="liviAskLocate" class="livi-route-locate" aria-label="Usar mi ubicación actual" title="Usar mi ubicación actual"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+      </div>
+      <div class="livi-route-row">
+        <span class="livi-route-dot is-destination" aria-hidden="true"></span>
+        <label class="sr-only" for="liviAskInput">Destino</label>
+        <input id="liviAskInput" maxlength="160" placeholder="¿A dónde vas?" required minlength="3">
+      </div>
+    </div>
+    <button type="submit" class="livi-route-go">Seguir</button>
   </form>
   <div class="livi-intro-actions">
     <button type="button" class="secondary" id="liviIntroTalk">Hablar con Livi</button>
@@ -1803,6 +1819,6 @@ body{padding-bottom:90px}
   window.maybePassengerTour=maybeShow;
 })();
 </script>
-<link rel="stylesheet" href="css/ui-refresh.css?v=ui-20261219-5">
+<link rel="stylesheet" href="css/ui-refresh.css?v=ui-20261220-livi2">
 </body>
 </html>
