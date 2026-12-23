@@ -710,7 +710,8 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       document.documentElement.dataset.livrePassengerState=APP_STATE_VERSION;
 
       // ── Persistencia de viaje activo ──
-      function saveActiveTrip(token,origin,destination){try{localStorage.setItem(ACTIVE_TRIP_KEY,JSON.stringify({token,origin:origin||'',destination:destination||'',ts:Date.now()}))}catch(_){}}
+      function saveActiveTrip(token,origin,destination){try{const v=JSON.stringify({token,origin:origin||'',destination:destination||'',ts:Date.now()});localStorage.setItem(ACTIVE_TRIP_KEY,v);localStorage.setItem('livre.passenger.last_trip.v1',v)}catch(_){}}
+      function loadLastTrip(){try{const t=JSON.parse(localStorage.getItem('livre.passenger.last_trip.v1')||'null');return t&&Date.now()-(t.ts||0)<6*3600000?t:null}catch{return null}}
       function clearActiveTrip(){try{localStorage.removeItem(ACTIVE_TRIP_KEY)}catch(_){}}
       function loadActiveTrip(){try{return JSON.parse(localStorage.getItem(ACTIVE_TRIP_KEY)||'null')}catch{return null}}
 
@@ -960,7 +961,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         const trip=await response.json().catch(()=>({}));
         if(response.status===404){clearActiveTrip();resetTrackingView('El viaje anterior ya no está activo. Podés pedir uno nuevo.');return}
         if(!response.ok)throw Error(trip.detail||'No encontramos este seguimiento');
-        livreToneTrack(token);if(livreToneState.status!==null&&livreToneState.status!==trip.status){if(trip.status==='arriving')playLivreTone('horn');else if(trip.status==='assigned')playLivreTone('trip');else if(trip.status==='cancelled')playLivreTone('message')}livreToneState.status=trip.status;
+        livreToneTrack(token);if(livreToneState.status!==trip.status)window.liviNotify?.(trip,livreToneState.status===null);if(livreToneState.status!==null&&livreToneState.status!==trip.status){if(trip.status==='arriving')playLivreTone('horn');else if(trip.status==='assigned')playLivreTone('trip');else if(trip.status==='cancelled')playLivreTone('message')}livreToneState.status=trip.status;
         renderStatus(trip.status);
         renderInlineStatus(trip.status);
         renderReassignmentNotice(trip);
@@ -1554,13 +1555,18 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
           return 'Listo, pedí tu viaje. Te aviso cuando un conductor lo acepte.';
         }catch(error){return 'No se pudo pedir el viaje: '+error.message}
       }
+      const LIVI_STATUS={pending:'buscando conductor',searching:'buscando conductor',assigned:'un conductor aceptó el viaje',scheduled:'el viaje está programado',arriving:'el conductor va en camino a buscarte',waiting:'el conductor llegó y te está esperando afuera',in_progress:'estás en viaje',conflict:'la central está revisando el viaje',completed:'el viaje terminó',cancelled:'el viaje fue cancelado',lost:'no se encontró conductor y el viaje se cerró'};
+      function liviTripInfo(t){const first=v=>String(v||'').trim().split(/\s+/)[0]||null;const car=[t.vehicle_model,t.vehicle_color].filter(Boolean).join(' ').toLowerCase();return{estado:LIVI_STATUS[t.status]||t.status,origen:t.origin_short||t.origin||null,destino:t.destination_short||t.destination||null,conductor:first(t.driver_name||t.driver?.name),auto:car||null,patente:t.plate||null,precio:t.final_fare??t.fare??null,minutos_para_llegar:t.eta_minutes??null,motivo_cancelacion:t.cancellation_reason||null,viaje_abierto:!['completed','cancelled','lost'].includes(t.status)}}
+      window.liviNotify=(t,first)=>{try{if(!LIVI.conv?.sendContextualUpdate)return;const i=liviTripInfo(t);LIVI.conv.sendContextualUpdate((first?'Estado actual del viaje del pasajero: ':'Novedad del viaje, contásela al pasajero: ')+i.estado+(i.conductor?'. Conductor: '+i.conductor:'')+(i.auto?', '+i.auto:'')+(i.patente?', patente '+i.patente:'')+'.')}catch(_){}};
       async function liviStatus(){
-        if(!currentTrackingToken){const t=loadActiveTrip();if(!t?.token)return 'No tenés un viaje abierto.';currentTrackingToken=t.token}
+        const token=currentTrackingToken||loadActiveTrip()?.token||loadLastTrip()?.token;
+        if(!token)return 'No tenés ningún viaje pedido desde este teléfono.';
         try{
-          const r=await fetch(API+'/mobility/tracking/'+encodeURIComponent(currentTrackingToken),{cache:'no-store'});
+          const r=await fetch(API+'/mobility/tracking/'+encodeURIComponent(token),{cache:'no-store'});
           if(!r.ok)return 'No pudimos ver el estado del viaje.';
-          const t=await r.json();
-          return JSON.stringify({estado:t.status,conductor:t.driver_name||t.driver?.name||null,minutos_para_llegar:t.eta_minutes??null});
+          const t=await r.json();const info=liviTripInfo(t);
+          if(!info.viaje_abierto)info.nota='Este es el último viaje y ya no está abierto. Contale al pasajero cómo terminó; puede pedir otro.';
+          return JSON.stringify(info);
         }catch(error){return 'No pudimos ver el estado del viaje.'}
       }
       async function liviCancel({reason}){
@@ -1655,7 +1661,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
             connectionType:'websocket',
             dynamicVariables:d.dynamic_variables||{},
             clientTools:{get_quote:liviGetQuote,confirm_trip:liviConfirm,trip_status:liviStatus,cancel_trip:liviCancel,get_wallet_balance:liviWalletBalance,get_trip_history:liviTripHistory,send_driver_message:liviSendDriverMessage,set_theme:liviSetTheme,set_large_text:liviSetLargeText,list_places:liviPlaces,add_place:liviAddPlace,remove_place:liviRemovePlace,list_coupons:liviCoupons,redeem_coupon:liviRedeemCoupon,set_notifications:liviSetNotifications,log_out:liviLogout},
-            onConnect:()=>liviSet('on','Livi escuchando · hablá tranquilo'),
+            onConnect:()=>{liviSet('on','Livi escuchando · hablá tranquilo');const tk=currentTrackingToken;if(tk)fetch(API+'/mobility/tracking/'+encodeURIComponent(tk),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(t=>{if(t)window.liviNotify(t,true)}).catch(()=>{})},
             onDisconnect:()=>{LIVI.conv=null;liviSet('off','Livi inactiva')},
             onError:()=>{LIVI.conv=null;liviSet('off','Se cortó Livi. Tocá para volver a hablar')},
             onModeChange:m=>{if(LIVI.conv)liviSet('on',m?.mode==='speaking'?'Livi está hablando…':'Livi escuchando · hablá tranquilo')}
