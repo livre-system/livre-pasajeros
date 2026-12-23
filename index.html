@@ -715,7 +715,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       function loadActiveTrip(){try{return JSON.parse(localStorage.getItem(ACTIVE_TRIP_KEY)||'null')}catch{return null}}
 
       const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
-      function renderAccount(){const bar=$('accountBar');if(passengerSession?.token){bar.innerHTML='<button class="account-trigger" id="openAccount" type="button">Mi cuenta</button>';window.loadPlaceChips?.();return}bar.innerHTML='<button class="account-trigger" id="openAccountModal" type="button">Ingresar</button>';}
+      function renderAccount(){const bar=$('accountBar');if(passengerSession?.token){bar.innerHTML='<button class="account-trigger" id="openAccount" type="button">Mi cuenta</button>';window.loadPlaceChips?.();return}bar.innerHTML='';}
       function closeAccountModal(){$('accountModal').classList.add('hidden');$('accountError').textContent='';$('accountModalHint').textContent='Guardá tus viajes y pedí más rápido.';if(pendingTripAfterLogin&&passengerSession?.token){pendingTripAfterLogin=false;setTimeout(()=>submitTripRequest(),50)}}
       async function syncFirebaseUser(user){const idToken=await user.getIdToken(true);const response=await fetch(API+'/auth/passenger/firebase',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id_token:idToken})});const data=await response.json();if(!response.ok)throw Error(data.detail||'No se pudo validar la sesión');passengerSession={token:data.token,user:data.user};localStorage.setItem(PASSENGER_SESSION_KEY,JSON.stringify(passengerSession));renderAccount();closeAccountModal()}
       async function firebaseLogin(provider){try{await firebaseAuth.signInWithPopup(firebaseProviders[provider]);await syncFirebaseUser(firebaseAuth.currentUser)}catch(error){const message=error.code==='auth/popup-closed-by-user'?'Inicio cancelado':error.code==='auth/operation-not-allowed'?'Apple todavía no está habilitado en Firebase.':(error.message||'No se pudo iniciar sesión');$('accountError').textContent=message}}
@@ -760,7 +760,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       function showRequestError(text){$('requestError').textContent=text;$('requestError').classList.remove('hidden')}
       function errorText(response,data){return data?.detail||data?.message||`No se pudo completar la solicitud (${response.status})`}
       var pendingTripAfterLogin=false;
-      function requirePassengerLogin(){if(passengerSession?.token)return true;pendingTripAfterLogin=true;$('accountModalHint').textContent='Para pedir el viaje, ingresá con tu cuenta. Después lo enviamos solo.';showRequestError('Ingresá con tu cuenta para enviar el pedido.');$('accountModal').classList.remove('hidden');setTimeout(()=>$('authEmail')?.focus(),50);return false}
+      function requirePassengerLogin(){return true}
       function clearExpiredPassengerSession(){passengerSession=null;localStorage.removeItem(PASSENGER_SESSION_KEY);renderAccount();}
       function renderServiceOptions(options=[]){const node=$('serviceOptions');if(!options.length){node.innerHTML='<span class="service-empty">Completá origen y destino para elegir.</span>';return}const selectedId=Number(currentQuote?.selected_service_type_id||currentQuote?.service_type_id||0);node.innerHTML=options.map(item=>{const id=Number(item.service_type_id),paymentLabel=item.payment_label||(id===2?'Mercado Pago al solicitar':'Efectivo al conductor');return '<button type="button" class="service-option '+(id===selectedId?'selected':'')+'" data-service-id="'+id+'" data-fare="'+item.fare+'"><span><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.payment_label?paymentLabel:(id===2?'La opción más económica · '+paymentLabel:'Viaje prioritario · '+paymentLabel))+'</small></span><b>'+new Intl.NumberFormat('es-AR',{style:'currency',currency:item.currency||'ARS',maximumFractionDigits:0}).format(item.fare)+'</b></button>'}).join('');node.querySelectorAll('.service-option').forEach(button=>button.addEventListener('click',()=>{node.querySelectorAll('.service-option').forEach(item=>item.classList.remove('selected'));button.classList.add('selected');$('fare').dataset.value=button.dataset.fare;currentQuote.selected_service_type_id=Number(button.dataset.serviceId);currentQuote.fare=Number(button.dataset.fare);setButton($('requestButton'),'Solicitar viaje',!canSubmitTrip())}));};
       function gpsOrigin(){const o=$('origin');const lat=Number(o?.dataset.locationLat),lng=Number(o?.dataset.locationLng);if(!o?.dataset.locationText||o.value.trim()!==o.dataset.locationText||!Number.isFinite(lat)||!Number.isFinite(lng))return{};return{origin_latitude:lat,origin_longitude:lng}}
@@ -1099,7 +1099,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         if(!contact.name){showRequestError('Decinos tu nombre para que el conductor sepa a quién busca.');$('contactName').focus();return}
         saveContact(contact);
         const passengerName=contact.name||passengerSession?.user?.name||'Pasajero web';
-        const passengerIdentity=passengerSession?.user?.whatsapp_user||passengerSession?.user?.phone||'web';
+        const passengerIdentity=passengerSession?.user?.whatsapp_user||passengerSession?.user?.phone||contact.phone.replace(/\D/g,'')||'web';
         let response=null,data=null;
         setButton($('requestButton'),serviceTypeId===2?'Creando solicitud…':'Enviando solicitud…',true);
         try{
@@ -1642,12 +1642,11 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       }
       async function liviStart(){
         if(LIVI.conv||LIVI.starting)return;
-        if(!passengerSession?.token){liviSet('off','Iniciá sesión para hablar con Livi');return}
-        LIVI.starting=true;liviSet('connecting','Conectando con Livi…');
+                LIVI.starting=true;liviSet('connecting','Conectando con Livi…');
         try{
           const probe=await navigator.mediaDevices.getUserMedia({audio:true});
           probe.getTracks().forEach(t=>t.stop());
-          const r=await fetch(API+'/passenger/voice/session',{headers:authHeaders(),cache:'no-store'});
+          const r=await fetch(API+'/passenger/voice/session?name='+encodeURIComponent(String(document.getElementById('contactName')?.value||'').trim().split(/\s+/)[0]),{headers:authHeaders(),cache:'no-store'});
           const d=await r.json().catch(()=>({}));
           if(!r.ok)throw Error(d.detail||'No pudimos conectar con Livi');
           const {Conversation}=await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.33.0/+esm');
