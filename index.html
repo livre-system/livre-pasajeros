@@ -1363,7 +1363,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       bodyEl().innerHTML='<p class="acct-msg">Cargando…</p>';
       try{
         const{trips}=await api('/passenger/trips');
-        bodyEl().innerHTML=trips.length?trips.map(t=>`<div class="acct-item"><span><strong>${esc(t.origen)} → ${esc(t.destino)}</strong><small>${esc(when(t.created_at))} · ${esc(statusLabel[t.status]||t.status)} · ${esc(t.service_type_name||'')}</small></span><strong>${money(t.final_fare??t.fare)}</strong></div>`).join(''):'<p class="acct-msg">Todavía no tenés viajes.</p>';
+        bodyEl().innerHTML=trips.length?trips.map(t=>`<div class="acct-item"><span><strong>${esc(t.origen)} → ${esc(t.destino)}</strong><small>${esc(when(t.created_at))} · ${esc(statusLabel[t.status]||t.status)} · ${esc(t.service_type_name||'')}</small></span><strong>${money(t.original_fare??t.fare??t.final_fare)}</strong></div>`).join(''):'<p class="acct-msg">Todavía no tenés viajes.</p>';
       }catch(err){bodyEl().innerHTML=`<p class="acct-msg">${esc(err.message)}</p>`}
     }
 
@@ -1552,7 +1552,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         }catch(error){return 'No se pudo pedir el viaje: '+error.message}
       }
       const LIVI_STATUS={pending:'buscando conductor',searching:'buscando conductor',assigned:'un conductor aceptó el viaje',scheduled:'el viaje está programado',arriving:'el conductor va en camino a buscarte',waiting:'el conductor llegó y te está esperando afuera',in_progress:'estás en viaje',conflict:'la central está revisando el viaje',completed:'el viaje terminó',cancelled:'el viaje fue cancelado',lost:'no se encontró conductor y el viaje se cerró'};
-      function liviTripInfo(t){const first=v=>String(v||'').trim().split(/\s+/)[0]||null;const car=[t.vehicle_model,t.vehicle_color].filter(Boolean).join(' ').toLowerCase();return{estado:LIVI_STATUS[t.status]||t.status,origen:t.origin_short||t.origin||null,destino:t.destination_short||t.destination||null,conductor:first(t.driver_name||t.driver?.name),auto:car||null,patente:t.plate||null,precio:t.final_fare??t.fare??null,minutos_para_llegar:t.eta_minutes??null,motivo_cancelacion:t.cancellation_reason||null,viaje_abierto:!['completed','cancelled','lost'].includes(t.status)}}
+      function liviTripInfo(t){const first=v=>String(v||'').trim().split(/\s+/)[0]||null;const car=[t.vehicle_model,t.vehicle_color].filter(Boolean).join(' ').toLowerCase();return{estado:LIVI_STATUS[t.status]||t.status,origen:t.origin_short||t.origin||null,destino:t.destination_short||t.destination||null,conductor:first(t.driver_name||t.driver?.name),auto:car||null,patente:t.plate||null,precio:t.original_fare??t.fare??t.final_fare??null,minutos_para_llegar:t.eta_minutes??null,motivo_cancelacion:t.cancellation_reason||null,viaje_abierto:!['completed','cancelled','lost'].includes(t.status)}}
       window.liviNotify=(t,first)=>{try{if(!LIVI.conv?.sendContextualUpdate)return;const i=liviTripInfo(t);LIVI.conv.sendContextualUpdate((first?'Estado actual del viaje del pasajero: ':'Novedad del viaje, contásela al pasajero: ')+i.estado+(i.conductor?'. Conductor: '+i.conductor:'')+(i.auto?', '+i.auto:'')+(i.patente?', patente '+i.patente:'')+'.')}catch(_){}};
       // Antes de abrir la voz: si hay un viaje abierto, Livi arranca contando cómo va (no pide origen y destino).
       async function liviTripContext(){
@@ -1596,7 +1596,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       async function liviTripHistory(){
         if(!passengerSession?.token)return 'Iniciá sesión para ver tu historial.';
         try{const r=await fetch(API+'/passenger/trips?limit=10',{headers:authHeaders(),cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)return 'No pudimos leer tu historial: '+(d.detail||'probá de nuevo');
-          const trips=(d.trips||[]).map(t=>({origen:t.origen,destino:t.destino,estado:t.status,servicio:t.service_type_name||'',precio:t.final_fare??t.fare,fecha:t.created_at}));
+          const trips=(d.trips||[]).map(t=>({origen:t.origen,destino:t.destino,estado:t.status,servicio:t.service_type_name||'',precio:t.original_fare??t.fare??t.final_fare,fecha:t.created_at}));
           return trips.length?JSON.stringify({viajes:trips}):'Todavía no tenés viajes.';
         }catch(e){return 'No pudimos leer tu historial.'}
       }
