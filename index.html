@@ -1094,7 +1094,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       async function submitTripRequest(){
         const origin=$('origin').value.trim(),destination=$('destination').value.trim();
         const fare=Number(currentQuote?.fare),serviceTypeId=Number(currentQuote?.selected_service_type_id||currentQuote?.service_type_id);
-        if(!Number.isFinite(fare)||fare<=0||!Number.isFinite(serviceTypeId)){showRequestError('Elegí Livre Ahorro o Livre Premium para continuar.');return}
+        if(!Number.isFinite(fare)||fare<=0||!Number.isFinite(serviceTypeId)){showRequestError('Elegí Livre Ahorro o Livre Express para continuar.');return}
         const contact=readContact();
         if(contact.phone.replace(/\D/g,'').length<8){showRequestError('Dejanos tu celular para que el conductor pueda comunicarse con vos.');$('contactPhone').focus();return}
         if(!contact.name){showRequestError('Decinos tu nombre para que el conductor sepa a quién busca.');$('contactName').focus();return}
@@ -1128,7 +1128,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         finally{setButton($('requestButton'),serviceTypeId===2?'Abonar con Mercado Pago':'Solicitar viaje',false)}
       }
 
-      $('requestForm').addEventListener('submit',async event=>{event.preventDefault();$('requestError').classList.add('hidden');ensureLocalityInputs();const origin=$('origin').value.trim(),destination=$('destination').value.trim();if(!origin||!destination){showRequestError('Revisá origen y destino antes de continuar.');return}if(!canSubmitTrip()){showRequestError('Esperá a que aparezcan Livre Premium y Livre Ahorro, y elegí una opción.');return}if(!requirePassengerLogin())return;await submitTripRequest()});
+      $('requestForm').addEventListener('submit',async event=>{event.preventDefault();$('requestError').classList.add('hidden');ensureLocalityInputs();const origin=$('origin').value.trim(),destination=$('destination').value.trim();if(!origin||!destination){showRequestError('Revisá origen y destino antes de continuar.');return}if(!canSubmitTrip()){showRequestError('Esperá a que aparezcan Livre Express y Livre Ahorro, y elegí una opción.');return}if(!requirePassengerLogin())return;await submitTripRequest()});
 
       async function askCancellationReason(){
         return new Promise(resolve=>{
@@ -1276,7 +1276,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
           <p id="cardMsg" class="acct-msg" role="status"></p>
         </form>
         <hr class="acct-sep"><p class="acct-group">Métodos de pago</p>
-        <div class="acct-toggle pay-row"><span class="pay-ico">$</span><span><strong>Efectivo</strong><small>Livre Premium: pagás al conductor al terminar el viaje.</small></span></div>
+        <div class="acct-toggle pay-row"><span class="pay-ico">$</span><span><strong>Efectivo</strong><small>Livre Express: pagás al conductor al terminar el viaje.</small></span></div>
         <div class="acct-toggle pay-row"><span class="pay-ico">MP</span><span><strong>Mercado Pago</strong><small>Livre Ahorro: se paga antes de confirmar el viaje.</small></span></div>`;
 
       const bal=async()=>{try{const w=await api('/passenger/wallet');document.getElementById('walletBalance').textContent=money2(w.balance)}catch{document.getElementById('walletBalance').textContent='—'}};
