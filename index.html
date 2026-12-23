@@ -1064,18 +1064,14 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         mpBtn.addEventListener('click',async()=>{
           setButton(mpBtn,'Abriendo Mercado Pago…',true);
           try{
-            const paymentResponse=await fetch(API+'/payments/passenger/wallet-pay',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({origin,destination,service_type_id:2})});
+            // Link directo de Mercado Pago: sin cuenta ni billetera de Livre.
+            const contactName=String(document.getElementById('contactName')?.value||'').trim();
+            const contactPhone=String(document.getElementById('contactPhone')?.value||'').trim();
+            const paymentResponse=await fetch(API+'/payments/passenger/mp-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({origin,destination,name:contactName,phone:contactPhone})});
             const payment=await paymentResponse.json();
-            if(!paymentResponse.ok)throw Error(payment.detail||'No pudimos generar el pago');
-            if(payment.trip_id&&payment.tracking_url){
-              // Pagado con saldo: el viaje queda confirmado y se retoma el seguimiento.
-              const trackingToken=new URL(payment.tracking_url).searchParams.get('token');
-              if(trackingToken)saveActiveTrip(trackingToken,origin,destination);
-              window.location.reload();
-              return;
-            }
-            if(payment.needs_payment){if(window.livreShowPayPopup)window.livreShowPayPopup(payment,origin,destination);return}
-            throw Error('No pudimos completar el pago');
+            if(!paymentResponse.ok||!payment.payment_url)throw Error(payment.detail||'No pudimos generar el pago');
+            window.location.href=payment.payment_url;
+            return;
           }catch(error){
             $('inlineTrackNotice').textContent=error.message;
             setButton(mpBtn,'Abonar con Mercado Pago',false);
