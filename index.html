@@ -1116,6 +1116,13 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
           }
           if(!response.ok)throw Error(errorText(response,data));
           if(serviceTypeId===2){
+            // Ahorro: del home directo a Mercado Pago. El viaje recién se busca cuando se aprueba el pago.
+            setButton($('requestButton'),'Abriendo Mercado Pago…',true);
+            saveActiveTrip(data.tracking_token,origin,destination);
+            const payResponse=await fetch(API+'/payments/trip-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tracking_token:data.tracking_token})});
+            const pay=await payResponse.json().catch(()=>({}));
+            if(payResponse.ok&&pay.payment_url){window.location.href=pay.payment_url;return}
+            // Si Mercado Pago no respondió, queda el botón para reintentar el pago.
             showMercadoPagoButton(data.trip_id,data.tracking_token);
           }else{
             history.replaceState({},'',`?token=${encodeURIComponent(data.tracking_token)}`);
