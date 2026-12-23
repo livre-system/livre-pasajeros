@@ -1067,7 +1067,8 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
             // Link directo de Mercado Pago: sin cuenta ni billetera de Livre.
             const contactName=String(document.getElementById('contactName')?.value||'').trim();
             const contactPhone=String(document.getElementById('contactPhone')?.value||'').trim();
-            const paymentResponse=await fetch(API+'/payments/passenger/mp-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({origin,destination,name:contactName,phone:contactPhone})});
+            // Se paga el viaje ya pedido: recién con el pago aprobado les llega a los choferes.
+            const paymentResponse=await fetch(API+'/payments/trip-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tracking_token:trackingToken})});
             const payment=await paymentResponse.json();
             if(!paymentResponse.ok||!payment.payment_url)throw Error(payment.detail||'No pudimos generar el pago');
             window.location.href=payment.payment_url;
