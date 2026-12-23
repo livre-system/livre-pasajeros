@@ -687,7 +687,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       const API='https://livre-cloud-production.up.railway.app';
       const $=id=>document.getElementById(id);
       const statusLabels={
-        pending:'Pedido recibido',
+        pending:'Falta el pago',
         searching:'Buscando conductor',
         scheduled:'Viaje programado',
         assigned:'Conductor asignado',
@@ -775,7 +775,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       // ── Render de estado: segunda pantalla (stand-by) ──
       function renderStatus(status){const node=$('trackStatus');node.className='status-row '+(['cancelled','lost','conflict'].includes(status)?'cancelled':(['pending','searching','scheduled'].includes(status)?'waiting':''));node.innerHTML='<strong>'+escapeHtml(statusLabels[status]||'Estado no disponible')+'</strong><span>●</span>';const cancel=$('cancelTrip');const locked=['completed','cancelled'].includes(status);setButton(cancel,status==='cancelled'?'Viaje cancelado':'Cancelar viaje',locked);}
 
-      const statusHints={pending:'Estamos avisando a los conductores cercanos.',searching:'Estamos avisando a los conductores cercanos.',scheduled:'Te avisamos cuando se acerque la hora.',assigned:'Tu conductor ya aceptó el viaje.',arriving:'Está yendo a buscarte.',waiting:'Salí, te está esperando afuera.',in_progress:'Que disfrutes el viaje.',completed:'Gracias por viajar con Livre.'};
+      const statusHints={pending:'Pagá con Mercado Pago y ahí buscamos conductor.',searching:'Estamos avisando a los conductores cercanos.',scheduled:'Te avisamos cuando se acerque la hora.',assigned:'Tu conductor ya aceptó el viaje.',arriving:'Está yendo a buscarte.',waiting:'Salí, te está esperando afuera.',in_progress:'Que disfrutes el viaje.',completed:'Gracias por viajar con Livre.'};
       // ── Render de estado: panel inline ──
       function renderInlineStatus(status){
         const node=$('inlineTrackStatus');
@@ -963,6 +963,15 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         if(!response.ok)throw Error(trip.detail||'No encontramos este seguimiento');
         livreToneTrack(token);if(livreToneState.status!==trip.status)window.liviNotify?.(trip,livreToneState.status===null);if(livreToneState.status!==null&&livreToneState.status!==trip.status){if(trip.status==='arriving')playLivreTone('horn');else if(trip.status==='assigned')playLivreTone('trip');else if(trip.status==='cancelled')playLivreTone('message')}livreToneState.status=trip.status;
         renderStatus(trip.status);
+        // Viaje Ahorro sin pagar (por ejemplo, si cerró Mercado Pago): botón para pagar o cancelar.
+        if(trip.status==='pending'&&!document.getElementById('mpRetryBtn')){
+          const notice=$('inlineTrackNotice');
+          const b=document.createElement('button');b.id='mpRetryBtn';b.className='btn';b.textContent='Abonar con Mercado Pago';b.style.cssText='margin-top:10px;width:100%';
+          b.onclick=async()=>{b.disabled=true;b.textContent='Abriendo Mercado Pago…';try{const r=await fetch(API+'/payments/trip-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tracking_token:token})});const d=await r.json();if(!r.ok||!d.payment_url)throw Error(d.detail||'No pudimos generar el pago');window.location.href=d.payment_url}catch(e){b.disabled=false;b.textContent='Abonar con Mercado Pago';if(notice)notice.textContent=e.message}};
+          const actions=$('tripStatusPanel')?.querySelector('.inline-actions');
+          if(actions)actions.parentNode.insertBefore(b,actions);else (notice?.parentNode||document.body).appendChild(b);
+        }
+        if(trip.status!=='pending')document.getElementById('mpRetryBtn')?.remove();
         renderInlineStatus(trip.status);
         renderReassignmentNotice(trip);
         if(['completed','cancelled','lost'].includes(trip.status)){
