@@ -1683,9 +1683,10 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
           const d=await r.json().catch(()=>({}));
           if(!r.ok)throw Error(d.detail||'No pudimos conectar con Livi');
           const {Conversation}=await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.33.0/+esm');
-          LIVI.conv=await Conversation.startSession({
-            signedUrl:d.signed_url,
-            connectionType:'websocket',
+          // WebRTC: audio de llamada real (en Android el websocket se escuchaba desafinado al arrancar).
+          const liviOpts=(o)=>d.conversation_token?{conversationToken:d.conversation_token,connectionType:'webrtc',...o}:{signedUrl:d.signed_url,connectionType:'websocket',...o};
+          const liviStartWith=async o=>{try{return await Conversation.startSession(liviOpts(o))}catch(e){if(!d.conversation_token)throw e;return await Conversation.startSession({signedUrl:d.signed_url,connectionType:'websocket',...o})}};
+          LIVI.conv=await liviStartWith({
             dynamicVariables:{...(d.dynamic_variables||{}),...(await liviTripContext())},
             clientTools:{get_quote:liviGetQuote,confirm_trip:liviConfirm,trip_status:liviStatus,cancel_trip:liviCancel,get_wallet_balance:liviWalletBalance,get_trip_history:liviTripHistory,send_driver_message:liviSendDriverMessage,set_theme:liviSetTheme,set_large_text:liviSetLargeText,list_places:liviPlaces,add_place:liviAddPlace,remove_place:liviRemovePlace,list_coupons:liviCoupons,redeem_coupon:liviRedeemCoupon,set_notifications:liviSetNotifications,log_out:liviLogout},
             onConnect:()=>{liviSet('on','Livi escuchando · hablá tranquilo');const tk=currentTrackingToken;if(tk)fetch(API+'/mobility/tracking/'+encodeURIComponent(tk),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(t=>{if(t)window.liviNotify(t,true)}).catch(()=>{})},
