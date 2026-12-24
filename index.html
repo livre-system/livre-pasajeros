@@ -1536,7 +1536,8 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       // El botón de la pantalla de inicio muestra si Livi está escuchando.
       function liviIntroTalkLabel(state){const t=$('liviIntroTalk');if(!t)return;let n=t.querySelector('.livi-talk-text');if(!n){n=document.createElement('span');n.className='livi-talk-text';[...t.childNodes].forEach(c=>{if(c.nodeType===3&&c.textContent.trim())c.remove()});t.appendChild(n)}n.textContent=state==='on'?'Livi te escucha · tocá para cortar':state==='connecting'?'Conectando con Livi…':'Hablar con Livi';t.classList.toggle('is-live',state==='on')}
       // Cuando Livi ya armó el viaje (cotizó), se pasa a la pantalla con las opciones.
-      function liviIntroDone(origin,destination){const intro=$('liviIntro');if(!intro||intro.classList.contains('hidden'))return;if(origin)$('liviAskOrigin').value=origin;if(destination)$('liviAskInput').value=destination;setTimeout(()=>window.liviIntroCloseFromVoice?.(),700)}
+      function liviIntroOpen(){const intro=$('liviIntro');return !!intro&&!intro.classList.contains('hidden')}
+      function liviIntroDone(origin,destination){if(!liviIntroOpen())return;if(origin)$('liviAskOrigin').value=origin;if(destination)$('liviAskInput').value=destination;window.liviPickShow?.()}
       function liviNorm(v){return String(v||'').trim().toLowerCase()}
       async function liviQuote(origin,destination){
         $('origin').value=origin;$('destination').value=destination;
@@ -1564,10 +1565,10 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
           const id=Number(service_type_id);
           const option=(currentQuote?.options||[]).find(x=>Number(x.service_type_id)===id);
           if(!option)return 'Ese servicio no está en la cotización. Cotizá de nuevo y elegí una opción.';
-          currentQuote.selected_service_type_id=id;
+          currentQuote.selected_service_type_id=id;currentQuote.fare=Number(option.fare);
           renderServiceOptions(currentQuote.options);
           $('requestError').classList.add('hidden');
-          liviIntroDone(o,d);
+          if(liviIntroOpen())await window.liviPickSubmit?.(true);
           await submitTripRequest();
           if(!$('requestError').classList.contains('hidden'))return 'No se pudo pedir el viaje: '+$('requestError').textContent;
           if(id===2)return 'Listo, tu viaje Livre Ahorro quedó creado. Para pagarlo tocá el botón de Mercado Pago que apareció en la pantalla.';
@@ -1716,6 +1717,41 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       function liviTypeInto(el,text,done){el.value='';let i=0;const tick=()=>{el.value=text.slice(0,++i);if(i<text.length)setTimeout(tick,32);else done?.()};tick()}
       function liviFillTrip(destination,origin){const main=$('origin');if(origin&&origin!==main.value.trim()){main.value=origin;delete main.dataset.locationText;}liviTypeInto($('destination'),destination,()=>{refreshQuote();previewRoute()});if(!main.value.trim())requestPassengerLocation();}
       window.liviIntroShow=liviIntroShow;
+      // ===== Precio y pedido en la misma pantalla de inicio =====
+      const liviMoney=(v,c)=>new Intl.NumberFormat('es-AR',{style:'currency',currency:c||'ARS',maximumFractionDigits:0}).format(v);
+      function liviPickHide(){$('liviIntro').classList.remove('is-picking');$('liviPick').hidden=true}
+      function liviPickShow(){
+        const q=currentQuote;if(!q?.options?.length)return;
+        $('liviPickRoute').textContent=(q.origin||'')+' → '+(q.destination||'');
+        const sel=Number(q.selected_service_type_id||q.service_type_id);
+        $('liviPickOptions').innerHTML=q.options.map(o=>{const id=Number(o.service_type_id);const pay=o.payment_label||(id===2?'Mercado Pago':'Efectivo al conductor');return '<button type="button" class="livi-pick-opt'+(id===sel?' selected':'')+'" data-id="'+id+'" data-fare="'+o.fare+'"><span><strong>'+escapeHtml(o.name)+'</strong><small>'+escapeHtml(pay)+'</small></span><b>'+liviMoney(o.fare,o.currency)+'</b></button>'}).join('');
+        $('liviPickOptions').querySelectorAll('.livi-pick-opt').forEach(b=>b.addEventListener('click',()=>liviPickSelect(Number(b.dataset.id))));
+        if(!$('liviPickName').value)$('liviPickName').value=$('contactName')?.value||'';
+        if(!$('liviPickPhone').value)$('liviPickPhone').value=$('contactPhone')?.value||'';
+        $('liviPickError').textContent='';$('liviPick').hidden=false;$('liviIntro').classList.add('is-picking');
+      }
+      function liviPickSelect(id){const q=currentQuote;const o=(q?.options||[]).find(x=>Number(x.service_type_id)===id);if(!o)return;q.selected_service_type_id=id;q.fare=Number(o.fare);$('fare').dataset.value=String(o.fare);$('liviPickOptions').querySelectorAll('.livi-pick-opt').forEach(b=>b.classList.toggle('selected',Number(b.dataset.id)===id))}
+      async function liviPickQuote(origin,destination){
+        const go=document.querySelector('#liviAskForm .livi-route-go');go.disabled=true;const old=go.textContent;go.textContent='Calculando…';
+        try{await liviQuote(origin,destination);liviPickShow()}
+        catch(e){const b=$('liviIntroText');if(b)b.textContent=e.message||'Revisá las direcciones'}
+        finally{go.disabled=false;go.textContent=old}
+      }
+      // Pasa nombre y celular al formulario, va al mapa y pide el viaje.
+      async function liviPickSubmit(fromVoice){
+        const name=$('liviPickName').value.trim(),phone=$('liviPickPhone').value.trim();
+        if(name&&$('contactName'))$('contactName').value=name;if(phone&&$('contactPhone'))$('contactPhone').value=phone;
+        const c=readContact();
+        if(!fromVoice){
+          if(c.phone.replace(/\D/g,'').length<8){$('liviPickError').textContent='Dejanos tu celular para que el conductor pueda llamarte.';$('liviPickPhone').focus();return false}
+          if(!c.name){$('liviPickError').textContent='Decinos tu nombre para que el conductor sepa a quién busca.';$('liviPickName').focus();return false}
+        }
+        renderServiceOptions(currentQuote?.options||[]);try{drawQuoteRoute(currentQuote)}catch(_){}
+        liviPickHide();liviIntroClose();
+        if(!fromVoice){$('requestError').classList.add('hidden');await submitTripRequest()}
+        return true;
+      }
+      window.liviPickShow=liviPickShow;window.liviPickSubmit=liviPickSubmit;
       window.liviIntroCloseFromVoice=()=>{if(!$('liviIntro').classList.contains('hidden'))liviIntroClose()};
       // Saludo grabado: suena al entrar (o al primer toque si el navegador no deja reproducir solo).
       const LIVI_GREET_TEXT='¡Hola! Soy Livi. Escribí dónde te buscamos y a dónde vas, o tocá el botón rojo para usar tu ubicación. Después tocá Seguir. Si preferís, hablá conmigo.';
@@ -1734,7 +1770,10 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         window.LivreAddressSuggest?.attach($('liviAskOrigin'),{api:API,onPick:()=>{liviOriginEdited=true;$('liviAskInput').focus()}});
         window.LivreAddressSuggest?.attach($('liviAskInput'),{api:API});
         $('liviAskLocate').addEventListener('click',()=>{liviOriginEdited=false;liviLocateAsked=true;$('liviAskOrigin').value='';$('liviAskOrigin').placeholder='Buscando tu ubicación…';requestPassengerLocation()});
-        $('liviAskForm').addEventListener('submit',e=>{e.preventDefault();const o=$('liviAskOrigin').value.trim(),v=$('liviAskInput').value.trim();if(o.length<3||v.length<3)return;liviIntroClose();liviFillTrip(v,liviOriginEdited?o:'')});
+        $('liviAskForm').addEventListener('submit',e=>{e.preventDefault();const o=$('liviAskOrigin').value.trim(),v=$('liviAskInput').value.trim();if(o.length<3||v.length<3)return;liviPickQuote(liviOriginEdited?o:($('origin').value.trim()||o),v)});
+        $('liviPickBack').addEventListener('click',liviPickHide);
+        $('liviPickGo').addEventListener('click',()=>liviPickSubmit());
+        ['liviPickName','liviPickPhone'].forEach(id=>$(id).addEventListener('input',()=>{$('liviPickError').textContent=''}));
         $('liviIntroTalk').addEventListener('click',()=>{liviGreetStop();LIVI.conv?liviStop():liviStart()});
       });
       document.addEventListener('DOMContentLoaded',()=>{$('liviButton').addEventListener('click',()=>{LIVI.conv?liviStop():liviStart()});liviSet('off','Livi inactiva')});
@@ -1778,6 +1817,25 @@ body{padding-bottom:90px}
 .livi-intro-actions button:active{transform:scale(.97)}
 .livi-intro-actions .primary{background:#e8003d;color:#fff}
 .livi-intro-actions .secondary{background:#fff;color:#e8003d}
+.livi-pick{width:min(380px,90vw);max-width:100%;margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;text-align:left}
+.livi-pick>*{min-width:0}
+.livi-pick[hidden]{display:none}
+.livi-pick-route{display:flex;align-items:center;gap:10px;font:600 14px Inter,system-ui,sans-serif;color:#c9ccd2}
+.livi-pick-route span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.livi-pick-route button{border:0;background:transparent;color:#e8003d;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;padding:6px}
+.livi-pick-options{display:grid;gap:10px}
+.livi-pick-opt{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:18px;border:1px solid #2a2e35;background:#16181d;color:#f2f3f5;font:500 15px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.livi-pick-opt span{flex:1;display:grid;gap:3px}.livi-pick-opt small{color:#8a9099;font-size:13px}
+.livi-pick-opt b{font-size:19px}
+.livi-pick-opt.selected{border-color:#e8003d;box-shadow:0 0 0 3px rgba(232,0,61,.2)}
+.livi-pick-contact{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
+.livi-pick-contact input{min-width:0;height:50px;border-radius:14px;border:1px solid #2a2e35;background:#16181d;color:#f2f3f5;font:500 16px Inter,system-ui,sans-serif;padding:0 14px;outline:none}
+.livi-pick-contact input:focus{border-color:#e8003d}
+.livi-pick-error{min-height:0;color:#ff6b8a;font:600 13px Inter,system-ui,sans-serif}
+.livi-pick-error:empty{display:none}
+.livi-intro.is-picking .livi-intro-stage{transform:scale(.55);margin:-40px 0 -30px}
+.livi-intro.is-picking .livi-intro-bubble{display:none}
+.livi-intro.is-picking #liviAskForm{display:none!important}
 .livi-intro-actions .secondary.is-live{background:#e8003d!important;color:#fff!important;animation:liviPulse 1.6s infinite!important}
 @keyframes liviRing{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.9);opacity:0}}
 @keyframes liviPop{0%{transform:scale(.2) rotate(-25deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
@@ -1806,6 +1864,13 @@ body{padding-bottom:90px}
     </div>
     <button type="submit" class="livi-route-go">Seguir</button>
   </form>
+  <div id="liviPick" class="livi-pick" hidden>
+    <div class="livi-pick-route"><span id="liviPickRoute"></span><button type="button" id="liviPickBack">Cambiar</button></div>
+    <div id="liviPickOptions" class="livi-pick-options"></div>
+    <div class="livi-pick-contact"><input id="liviPickName" maxlength="40" autocomplete="given-name" placeholder="Tu nombre"><input id="liviPickPhone" type="tel" maxlength="30" autocomplete="tel" placeholder="Tu celular"></div>
+    <div id="liviPickError" class="livi-pick-error" role="alert"></div>
+    <button type="button" id="liviPickGo" class="livi-route-go">Pedir viaje</button>
+  </div>
   <div class="livi-intro-actions">
     <button type="button" class="secondary" id="liviIntroTalk">Hablar con Livi</button>
   </div>
