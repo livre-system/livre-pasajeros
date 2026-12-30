@@ -1,6 +1,8 @@
 FROM nginx:alpine
 
 COPY nginx.conf /etc/nginx/nginx.conf
+COPY docker/40-livre-demo.sh /docker-entrypoint.d/40-livre-demo.sh
+RUN chmod +x /docker-entrypoint.d/40-livre-demo.sh
 COPY index.html /usr/share/nginx/html/index.html
 COPY logo_livre.png /usr/share/nginx/html/logo_livre.png
 COPY tracking-polling.js /usr/share/nginx/html/tracking-polling.js
