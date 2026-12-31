@@ -28,7 +28,6 @@ Además: chat con el chofer, historial, lugares guardados, cupones, billetera, t
 | `pagar.html`, `payment.html` | Pantallas de pago con Mercado Pago |
 | `tracking-polling.js` | Actualización del seguimiento |
 | `assets/livre-address-suggest.js` | Sugerencias de direcciones |
-| `assets/audio/livi-bienvenida.mp3` | Saludo grabado de Livi |
 | `css/` | Estilos |
 | `privacy.html`, `terms.html`, `support.html` | Páginas legales y de soporte |
 | `android/`, `ios/`, `capacitor.config.ts` | Apps nativas (Capacitor) |
