@@ -1,0 +1,8 @@
+/* ═══════════════════════════════════════════════════════════════
+   Livre Pasajeros · autos del mapa y detalles compartidos con la suite.
+═══════════════════════════════════════════════════════════════ */
+.lv-car { position: relative; display: grid; grid-template: 100% / 100%; place-items: center; width: 100%; height: 100%; }
+.lv-car::before { content: ""; position: absolute; inset: 1px; border-radius: 50%; border: 2px solid var(--ring); background: radial-gradient(circle, color-mix(in srgb, var(--ring) 42%, transparent), color-mix(in srgb, var(--ring) 10%, transparent) 72%); box-shadow: 0 6px 18px rgba(0, 0, 0, .4); }
+.lv-car img { position: relative; width: auto !important; height: 98% !important; max-width: none !important; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .55)); }
+html[data-theme="dark"] body .leaflet-tile-pane { filter: brightness(.78) contrast(1.22) sepia(.3) hue-rotate(190deg) saturate(1.25); }
+html body .livi-route-go, html body .btn.livre-button-primary, html body .primary { background: linear-gradient(180deg, #fb1a54, #d00037) !important; box-shadow: 0 1px 0 rgba(255, 255, 255, .28) inset, 0 14px 30px -10px rgba(232, 0, 61, .7) !important; }

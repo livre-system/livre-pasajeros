@@ -738,10 +738,10 @@ html body #requestForm .service-option::before,
 html body #requestForm .service-option.selected::before,
 html body .livi-pick-opt::before {
   content: ""; flex: none; width: 84px !important; height: 50px !important; border-radius: 0 !important;
-  background: url("../assets/vendor/3d-1/auto-ahorro.webp") no-repeat center / contain !important; filter: none !important;
+  background: url("../assets/vendor/3d-2/lado-blanco.webp") no-repeat center / contain !important; filter: none !important;
   transition: transform .45s var(--ui-ease);
 }
 html body #requestForm .service-option[data-service-id="1"]::before,
-html body .livi-pick-opt[data-id="1"]::before { background-image: url("../assets/vendor/3d-1/auto-express.webp") !important; }
+html body .livi-pick-opt[data-id="1"]::before { background-image: url("../assets/vendor/3d-2/lado-rojo.webp") !important; }
 html body #requestForm .service-option.selected::before,
 html body .livi-pick-opt.selected::before { transform: scale(1.14) translateX(-3px); }

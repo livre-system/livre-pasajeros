@@ -66,7 +66,13 @@ Si se agregan archivos con caché, subir su `?v=`.
 ## Escena 3D
 
 - `assets/livre-3d.js` dibuja el auto y la ciudad (Three.js 0.170, copiado en `assets/vendor/`). `assets/livre-scene.js` la carga sólo cuando hace falta. **Los dos archivos y `vendor/` son iguales en livre-pasajeros, livre-conductor (`assets/`) y livre-chatbot (`js/`)**: si se cambia uno, copiarlo a los otros dos y subir su `?v=`.
-- Sin aceleración gráfica, o si el equipo va lento, pasa solo a los videos de `vendor/3d-1/`. Si cambia la escena hay que volver a grabarlos en una carpeta nueva (`3d-2`), porque quedan guardados en el navegador.
+- Sin aceleración gráfica, o si el equipo va lento, pasa solo a los videos de `vendor/3d-2/`. Si cambia la escena hay que volver a grabarlos en una carpeta nueva (`3d-3`), porque quedan guardados en el navegador.
 - `assets/livre-trip-scene.js` acompaña el viaje: etapas, color y patente del auto asignado, cierre «¡Llegaste!» y auto que se desliza en el mapa.
 
 `pago-demo.html` es sólo para la demo: el viaje Ahorro espera hasta que se toca «Ya pagué».
+
+### Autos e íconos
+
+- El auto 3D es `vendor/3d-2/auto.bin` (crédito obligatorio en `assets/CREDITOS.md`).
+- `LivreScene.mapCar({color, heading, ring})` dibuja el auto en cualquier mapa y `LivreScene.sideCar(color)` el auto de costado. Hay 14 colores.
+- `livre-3d.js`, `livre-scene.js` y `vendor/3d-2/` son iguales en las tres apps: si cambian acá, copiarlos a conductor (`assets/`) y al panel (`js/`).
