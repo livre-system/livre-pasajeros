@@ -855,11 +855,15 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
 
       // Línea secundaria origen→destino (gris, deshabilitada) — solo se guarda aquí
       let _ghostLine=null,_ghostStops=[];
+      let trackRouteDrawn={token:null,at:0};
       async function updateTrackingRoute(token,trip,signal){
         const phase=trip.status==='in_progress'?'trip':'pickup';
         if(!['assigned','arriving','in_progress'].includes(trip.status))return;
         if(phase==='trip'&&trackRoutePhase===phase&&trackRouteLine)return;
         const phaseChanged=trackRoutePhase!==phase;
+        // El estado se consulta cada 3 segundos; el recorrido se redibuja cada 10.
+        if(!phaseChanged&&trackRouteLine&&trackRouteDrawn.token===token&&Date.now()-trackRouteDrawn.at<10000)return;
+        trackRouteDrawn={token,at:Date.now()};
 
         // Limpiar capas anteriores
         trackRouteLine?.remove();
@@ -1006,7 +1010,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         if(!currentTrackingToken)return;
         trackingPolling?.stop();passengerChatPolling?.stop();
         const token=currentTrackingToken;
-        trackingPolling=LivreTrackingPolling.create({intervalMs:10000});
+        trackingPolling=LivreTrackingPolling.create({intervalMs:3000});
         trackingPolling.start(signal=>refreshTracking(token,signal),null,error=>{
           const msg=error.name==='AbortError'?'Conexión demorada. Reintentando…':error.message;
           $('trackNotice').textContent=msg;$('trackNotice').classList.remove('hidden');
