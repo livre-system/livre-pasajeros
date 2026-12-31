@@ -715,3 +715,33 @@ html body .trip-done small { font-size: 14px; color: #a4a9b3; }
 html body .trip-done .btn { width: 100%; min-height: 56px; margin-top: 14px; border-radius: 999px !important; font-size: 16px; font-weight: 700; }
 html body .trip-done-copy > .trip-done-timer { width: 90px; height: 3px; margin-top: 8px; border-radius: 9px; background: rgba(255, 255, 255, .6); animation: uiDoneTimer 7s linear both; }
 @keyframes uiDoneTimer { from { transform: scaleX(1) } to { transform: scaleX(0) } }
+
+/* Escena 3D: lienzo o video de respaldo */
+html body .livre-3d-video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Equipos sin aceleración gráfica: sin desenfoques ni sombras animadas, que son lo que más traba */
+html.livre-lite body *, html.livre-lite body *::before, html.livre-lite body *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body .trip-3d .livre-3d-video { height: 144px; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+html body .trip-done-scene { position: relative; }
+html body .trip-done-scene .livre-3d-video { -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 10%, #000 84%, transparent); }
+html.livre-lite body .livi-intro-orb { filter: none !important; }
+
+/* Bienvenida: Livi sobre la ciudad de noche */
+html body .livi-intro-scene { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+html body .livi-intro-scene.is-ready { opacity: .8; }
+html body .livi-intro-scene canvas { display: block; width: 100% !important; height: 100% !important; }
+html body .livi-intro-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(10, 11, 13, .25), rgba(10, 11, 13, .2) 40%, rgba(10, 11, 13, .82) 78%); }
+html body .livi-intro > :not(.livi-intro-scene) { position: relative; z-index: 1; }
+
+/* Cada servicio con su auto */
+html body #requestForm .service-option { grid-template-columns: 84px 1fr auto !important; }
+html body #requestForm .service-option::before,
+html body #requestForm .service-option.selected::before,
+html body .livi-pick-opt::before {
+  content: ""; flex: none; width: 84px !important; height: 50px !important; border-radius: 0 !important;
+  background: url("../assets/vendor/3d-1/auto-ahorro.webp") no-repeat center / contain !important; filter: none !important;
+  transition: transform .45s var(--ui-ease);
+}
+html body #requestForm .service-option[data-service-id="1"]::before,
+html body .livi-pick-opt[data-id="1"]::before { background-image: url("../assets/vendor/3d-1/auto-express.webp") !important; }
+html body #requestForm .service-option.selected::before,
+html body .livi-pick-opt.selected::before { transform: scale(1.14) translateX(-3px); }

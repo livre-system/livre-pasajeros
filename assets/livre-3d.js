@@ -1,19 +1,30 @@
-/* Escena 3D del viaje: un auto Livre en la ciudad que acompaña cada etapa.
-   mount(contenedor) → { set(etapa), destroy() }. Etapas: buscando, encamino, afuera, enviaje, llegaste.
-   Si el equipo no puede dibujar en 3D devuelve null y la pantalla queda como siempre. */
+/* Escena 3D de Livre: un auto en la ciudad. Es el mismo archivo en pasajeros, conductor y panel.
+   mount(contenedor, etapa, { dark, fps, paint, plate }) → { set(etapa), car({ paint, plate }), destroy() }.
+   Etapas: buscando, encamino, afuera, enviaje, llegaste, oferta y auto (sin ciudad, fondo transparente), portada, paseo (tira ancha) y ciudad (sin auto).
+   Si el equipo no puede dibujar en 3D, o va lento, sigue con un video corto ya preparado. */
 import * as THREE from './vendor/three-0.170.module.min.js';
 
 const RED = 0xe8003d;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const mix = (a, b, k) => a + (b - a) * k;
+// Todo se mueve en ciclos de 6 segundos: así los videos de respaldo se repiten sin saltos.
+const TURN = Math.PI / 3;
+const CITY = 48;
 // Posición de cámara, punto al que mira y velocidad de cada etapa.
 const STAGES = {
-  buscando: { cam: [4.6, 2.7, 5.6], look: [0, .7, 0], speed: 0, spin: .45 },
-  encamino: { cam: [5.2, 2.2, 5.4], look: [0, .8, -.2], speed: 7, spin: 0 },
+  buscando: { cam: [4.6, 2.7, 5.6], look: [0, .7, 0], speed: 0, spin: TURN / 2 },
+  encamino: { cam: [5.2, 2.2, 5.4], look: [0, .8, -.2], speed: 8, spin: 0 },
   afuera: { cam: [3.9, 1.7, 4.5], look: [0, .8, 0], speed: 0, spin: 0 },
-  enviaje: { cam: [2.5, 2.9, 7.6], look: [0, .9, -2.4], speed: 13, spin: 0 },
-  llegaste: { cam: [0, 2.3, 7.4], look: [0, 1.15, 0], speed: 0, spin: .9 },
+  enviaje: { cam: [2.5, 2.9, 7.6], look: [0, .9, -2.4], speed: 16, spin: 0 },
+  llegaste: { cam: [0, 2.5, 8.6], look: [0, 1.55, 0], speed: 0, spin: TURN },
+  oferta: { cam: [-4.2, 1.9, -5.6], look: [.35, .95, 0], speed: 0, spin: 0 },
+  ciudad: { cam: [0, 4, 8], look: [0, 3.5, -8], speed: 8, spin: 0 },
+  paseo: { cam: [7.6, 1.7, 3.6], look: [0, 1.35, 3.4], speed: 8, spin: 0 },
+  auto: { cam: [-4, 1.7, -5], look: [0, .85, 0], speed: 0, spin: 0 },
+  portada: { cam: [.9, 2.6, 8.6], look: [0, 2.1, -6], speed: 8, spin: 0 },
 };
+const PAINTS = { blanco: 0xf4f5f7, gris: 0x8d949e, plata: 0xc3c8cf, plateado: 0xc3c8cf, negro: 0x1b1d22, azul: 0x1f4fa8, celeste: 0x6fb1e0, rojo: 0xb3122b, bordo: 0x5e1020, verde: 0x1f6b4a, amarillo: 0xf0b91c, naranja: 0xe0661a, beige: 0xd2c4a5, dorado: 0xb99a5b, marron: 0x5a3d2b };
+const paintOf = name => PAINTS[String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/).find(word => PAINTS[word])] ?? PAINTS.blanco;
 
 function box(w, h, d, material, x = 0, y = 0, z = 0) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
@@ -39,6 +50,19 @@ function signTexture() {
   g.fillStyle = '#e8003d'; g.fillRect(0, 0, 256, 96);
   g.fillStyle = '#fff'; g.font = '900 64px Archivo, Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('LIVRE', 128, 52);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function plateTexture(text) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256; canvas.height = 80;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 80);
+  g.fillStyle = '#1c3f94'; g.fillRect(0, 0, 256, 16);
+  g.fillStyle = '#111'; g.font = '800 50px Archivo, Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, 128, 50, 240);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
@@ -84,7 +108,10 @@ function buildCar() {
     beam.add(pool);
   });
   car.add(beam);
-  car.userData = { blink, beam };
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(.62, .19), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  plate.position.set(0, .62, 2.115); plate.visible = false;
+  car.add(plate);
+  car.userData = { blink, beam, paint, plate };
   return car;
 }
 
@@ -102,10 +129,50 @@ function buildPin() {
   return pin;
 }
 
-export function mount(host, first = 'buscando', dark = document.documentElement.dataset.theme !== 'light') {
+/* Respaldo sin 3D: video en ciclo, o la imagen del auto cuando va sin fondo. */
+function mountVideo(host, first) {
+  const base = new URL('./vendor/3d-1/', import.meta.url).href;
+  // El equipo es lento o no tiene aceleración: se apagan también los efectos pesados de la pantalla.
+  document.documentElement.classList.add('livre-lite');
+  let node = null, stage = '';
+  function set(name) {
+    if (!STAGES[name] || name === stage) return;
+    stage = name;
+    const old = node;
+    if (name === 'oferta') {
+      node = document.createElement('img');
+      node.alt = ''; node.src = base + 'oferta.webp';
+    } else {
+      node = document.createElement('video');
+      node.muted = true; node.loop = true; node.playsInline = true; node.autoplay = !calm.matches; node.preload = 'auto';
+      node.disablePictureInPicture = true;
+      node.src = base + name + '.mp4';
+      if (!calm.matches) node.play?.().catch(() => {});
+    }
+    node.className = 'livre-3d-video';
+    node.setAttribute('aria-hidden', 'true');
+    host.appendChild(node);
+    if (old) setTimeout(() => old.remove(), 400);
+  }
+  set(first);
+  host.classList.add('is-ready');
+  return { video: true, set, car() {}, destroy() { node?.remove(); host.classList.remove('is-ready'); } };
+}
+
+export function mount(host, first = 'buscando', { dark = document.documentElement.dataset.theme !== 'light', fps = 60, paint = '', plate = '', force3d = false } = {}) {
+  let inner = (!force3d && document.documentElement.classList.contains('livre-lite')) ? null : mount3d(host, first, { dark, fps, paint, plate, force3d }, name => { inner?.destroy(); inner = mountVideo(host, name); });
+  inner ||= mountVideo(host, first);
+  return { set: name => inner.set(name), car: data => inner.car(data), step: dt => inner.step?.(dt), destroy: () => inner.destroy() };
+}
+
+function mount3d(host, first, { dark, fps, paint, plate, force3d }, giveUp) {
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); } catch (_) { return null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  try { renderer = new THREE.WebGLRenderer({ antialias: (devicePixelRatio || 1) < 2, alpha: true, powerPreference: 'low-power', preserveDrawingBuffer: force3d }); } catch (_) { return null; }
+  if (!force3d) {
+    const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+    if (info && /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))) { renderer.dispose(); renderer.forceContextLoss?.(); return null; }
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.domElement.setAttribute('aria-hidden', 'true');
   host.appendChild(renderer.domElement);
@@ -124,20 +191,54 @@ export function mount(host, first = 'buscando', dark = document.documentElement.
   floor.rotation.x = -Math.PI / 2; floor.position.y = -.02;
   const road = box(5.4, .02, 80, new THREE.MeshStandardMaterial({ color: light ? 0xb3bac6 : 0x23262e, roughness: .95 }));
   scene.add(floor, road);
-  const dashes = Array.from({ length: 14 }, (_, i) => box(.13, .02, 1.5, new THREE.MeshBasicMaterial({ color: light ? 0xffffff : 0x7a808c }), 1.75, .02, i * 4 - 34));
-  scene.add(...dashes);
-
-  // Ciudad: edificios que pasan a los costados, con ventanas prendidas.
+  // Las piezas repetidas van en grupo: una sola orden de dibujo por tipo, para que ande liviano.
+  const dummy = new THREE.Object3D();
+  const many = (geometry, material, count) => {
+    const mesh = new THREE.InstancedMesh(geometry, material, count);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return mesh;
+  };
+  const place = (mesh, i, x, y, z, sx = 1, sy = 1, sz = 1) => {
+    dummy.position.set(x, y, z); dummy.rotation.set(0, 0, 0); dummy.scale.set(sx, sy, sz); dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+  };
+  const cube = new THREE.BoxGeometry(1, 1, 1);
+  const dashes = many(cube, new THREE.MeshBasicMaterial({ color: light ? 0xffffff : 0x7a808c }), 14);
   const wall = new THREE.MeshStandardMaterial({ color: light ? 0xc7ceda : 0x1d2028, roughness: .9 });
-  const lit = [0xffd99a, 0xffffff, RED].map(color => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: light ? .75 : .85 }));
-  const blocks = Array.from({ length: 22 }, (_, i) => {
-    const side = i % 2 ? 1 : -1, h = 1.6 + ((i * 37) % 11) * .42, block = new THREE.Group();
-    block.add(box(2.3, h, 2.7, wall, 0, h / 2, 0));
-    for (let n = 0; n < 7; n += 1) block.add(box(.05, .22, .32, lit[(i + n) % 7 === 0 ? 2 : n % 2], -side * 1.17, .5 + ((n * 53 + i * 17) % 100) / 100 * (h - .9), -1 + (n % 4) * .66));
-    block.position.set(side * (5 + (i % 3) * .5), 0, Math.floor(i / 2) * 4.6 - 40);
-    return block;
+  const lit = [0xffd99a, 0xffffff, RED].map(c => new THREE.Color(c));
+  const blocks = Array.from({ length: 24 }, (_, i) => {
+    const side = i % 2 ? 1 : -1, h = 1.6 + ((i * 37) % 11) * .42;
+    return { side, h, x: side * (5 + (i % 3) * .5), z: Math.floor(i / 2) * 4 };
   });
-  scene.add(...blocks);
+  const walls = many(cube, wall, blocks.length);
+  const windows = many(cube, new THREE.MeshBasicMaterial({ transparent: true, opacity: light ? .75 : .85 }), blocks.length * 9);
+  blocks.forEach((b, i) => { for (let n = 0; n < 9; n += 1) windows.setColorAt(i * 9 + n, lit[(i + n) % 7 === 0 ? 2 : n % 2]); });
+  let travelled = 0;
+  function city(name) {
+    for (let i = 0; i < 14; i += 1) place(dashes, i, 1.75, .02, ((i * 4 + travelled) % 56) - 42, .13, .02, 1.5);
+    const tall = name === 'portada' || name === 'ciudad' ? 1.5 : 1;
+    blocks.forEach((b, i) => {
+      const z = ((b.z + travelled) % CITY) - 38;
+      // Del lado de la cámara los edificios se van antes, para no tapar el auto.
+      const show = name === 'portada' || name === 'ciudad' ? z < 7 : (b.side < 0 || (z < -5 && name !== 'paseo'));
+      const h = b.h * tall, k = show ? 1 : 0;
+      place(walls, i, b.x, h / 2, z, 2.3 * k, h * k, 2.7 * k);
+      for (let n = 0; n < 9; n += 1) {
+        const front = n > 6; // dos ventanas miran a la calle de frente
+        const y = .5 + ((n * 53 + i * 17) % 100) / 100 * (h - .9);
+        if (front) place(windows, i * 9 + n, b.x + (n - 7.5) * .9, y, z + 1.36, .3 * k, .22 * k, .04 * k);
+        else place(windows, i * 9 + n, b.x - b.side * 1.17, y, z - 1 + (n % 4) * .66, .05 * k, .22 * k, .32 * k);
+      }
+    });
+    dashes.instanceMatrix.needsUpdate = walls.instanceMatrix.needsUpdate = windows.instanceMatrix.needsUpdate = true;
+  }
+  // Sol rojo de la portada, al fondo de la avenida.
+  const sunset = new THREE.Mesh(new THREE.CircleGeometry(5.2, 64), new THREE.MeshBasicMaterial({ color: RED, fog: false }));
+  sunset.position.set(0, 4.2, -44);
+  const halo = new THREE.Mesh(new THREE.CircleGeometry(9.5, 64), new THREE.MeshBasicMaterial({ color: RED, transparent: true, opacity: .14, fog: false, depthWrite: false }));
+  halo.position.set(0, 4.2, -44.5);
+  scene.add(halo, sunset);
 
   const car = buildCar();
   scene.add(car);
@@ -152,15 +253,11 @@ export function mount(host, first = 'buscando', dark = document.documentElement.
     return ring;
   });
   scene.add(...rings);
-  const papers = Array.from({ length: 70 }, (_, i) => {
-    const paper = new THREE.Mesh(new THREE.PlaneGeometry(.15, .09), new THREE.MeshBasicMaterial({ color: [RED, 0xffffff, 0xffc247, 0x2de08b][i % 4], side: THREE.DoubleSide }));
-    paper.userData = { x: ((i * 71) % 100) / 100 * 8 - 4, z: ((i * 29) % 100) / 100 * 5 - 2.5, y: ((i * 43) % 100) / 100 * 6, v: .8 + (i % 5) * .22 };
-    paper.visible = false;
-    return paper;
-  });
-  scene.add(...papers);
+  const papers = many(new THREE.PlaneGeometry(.15, .09), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 70);
+  const paperColors = [RED, 0xffffff, 0xffc247, 0x2de08b].map(c => new THREE.Color(c));
+  for (let i = 0; i < 70; i += 1) papers.setColorAt(i, paperColors[i % 4]);
 
-  let stage = STAGES[first] ? first : 'buscando', speed = 0, time = 0, last = 0, frame = 0, visible = true, dead = false;
+  let stage = STAGES[first] ? first : 'buscando', speed = STAGES[stage].speed, time = 0, last = 0, frame = 0, visible = true, dead = false, slow = 0, counted = 0, gap = 1000 / fps;
   const eye = new THREE.Vector3(...STAGES[stage].cam), look = new THREE.Vector3(...STAGES[stage].look);
 
   function resize() {
@@ -169,7 +266,7 @@ export function mount(host, first = 'buscando', dark = document.documentElement.
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // En vertical se abre el ángulo para que el auto entre completo.
-    camera.fov = 2 * Math.atan(Math.tan(Math.PI / 10) * Math.max(1, 1.5 / camera.aspect)) * 180 / Math.PI;
+    camera.fov = 2 * Math.atan(Math.tan(Math.PI / 10) * Math.max(1, (stage === 'portada' || stage === 'ciudad' ? .85 : 1.5) / camera.aspect)) * 180 / Math.PI;
     camera.updateProjectionMatrix();
   }
   function draw(dt) {
@@ -179,51 +276,74 @@ export function mount(host, first = 'buscando', dark = document.documentElement.
     eye.lerp(new THREE.Vector3(...now.cam), ease);
     look.lerp(new THREE.Vector3(...now.look), ease);
     camera.position.copy(eye);
-    camera.position.y += Math.sin(time * .7) * .05;
+    camera.position.y += Math.sin(time * TURN) * .05;
     camera.lookAt(look);
 
+    travelled = (travelled + speed * dt) % (CITY * 56);
     if (now.spin) car.rotation.y += now.spin * dt;
     else { car.rotation.y %= Math.PI * 2; car.rotation.y = mix(car.rotation.y, 0, ease); }
-    car.position.y = Math.sin(time * 11) * .012 * Math.min(1, speed / 6) + (stage === 'llegaste' ? Math.abs(Math.sin(time * 3)) * .12 : 0);
-    car.rotation.x = mix(0, .012, speed / 13);
+    car.position.y = Math.sin(time * TURN * 10) * .012 * Math.min(1, speed / 6) + (stage === 'llegaste' ? Math.abs(Math.sin(time * Math.PI)) * .12 : 0);
+    car.rotation.x = speed / 16 * .012;
     car.children.forEach(c => { if (c.userData.wheel) c.rotation.x -= speed * dt / .37; });
-    car.userData.beam.visible = !light && (stage === 'encamino' || stage === 'enviaje');
-    const on = stage === 'afuera' && Math.sin(time * 7) > 0;
+    car.userData.beam.visible = !light && ['encamino', 'enviaje', 'portada', 'paseo'].includes(stage);
+    const on = (stage === 'afuera' || stage === 'oferta') && Math.sin(time * TURN * 6) > 0;
     car.userData.blink.color.setHex(on ? 0xffa722 : 0x5a3a10);
 
-    dashes.forEach(d => { d.position.z += speed * dt; if (d.position.z > 14) d.position.z -= 56; });
-    // Del lado de la cámara los edificios se van antes, para no tapar el auto.
-    blocks.forEach(b => { b.position.z += speed * dt; if (b.position.z > 10) b.position.z -= 50.6; b.visible = b.position.x < 0 || b.position.z < -5; });
-    pin.visible = stage === 'afuera' || stage === 'llegaste';
-    pin.position.set(stage === 'afuera' ? 1.75 : 0, (stage === 'afuera' ? 1.35 : 2.95) + Math.abs(Math.sin(time * 3)) * .22, stage === 'afuera' ? .5 : .2);
-    pin.rotation.y = stage === 'llegaste' ? Math.sin(time * 1.6) * .6 : .75;
+    const bare = stage === 'oferta' || stage === 'auto';
+    [floor, road, dashes, walls, windows].forEach(o => { o.visible = !bare; });
+    const aside = stage === 'paseo';
+    sunset.visible = halo.visible = stage === 'portada' || aside;
+    sunset.position.set(aside ? -34 : 0, aside ? 3.4 : 4.2, aside ? 2 : -44); halo.position.set(aside ? -34.5 : 0, aside ? 3.4 : 4.2, aside ? 2 : -44.5);
+    sunset.rotation.y = halo.rotation.y = aside ? Math.PI / 2 : 0;
+    car.visible = stage !== 'ciudad';
+    if (!bare) city(stage);
+    pin.visible = ['afuera', 'llegaste', 'oferta'].includes(stage);
+    const jump = Math.abs(Math.sin(time * Math.PI)) * .22;
+    if (stage === 'afuera') { pin.position.set(1.75, 1.35 + jump, .5); pin.rotation.y = .75; }
+    else if (stage === 'oferta') { pin.position.set(-1.9, 1.35 + jump * 1.6, .4); pin.rotation.y = Math.PI + .55 + Math.sin(time * TURN * 3) * .25; }
+    else { pin.position.set(0, 2.95 + jump, .2); pin.rotation.y = Math.sin(time * TURN * 2) * .6; }
     rings.forEach((ring, i) => {
-      ring.visible = stage === 'buscando' || stage === 'afuera';
-      const k = (time * .38 + i / 3) % 1;
-      ring.scale.setScalar(1.6 + k * (stage === 'afuera' ? 2 : 6));
+      ring.visible = stage === 'buscando' || stage === 'afuera' || stage === 'oferta';
+      const k = (time / 3 + i / 3) % 1;
+      ring.scale.setScalar(1.6 + k * (stage === 'buscando' ? 6 : 2));
       ring.material.opacity = (1 - k) * .75;
     });
-    papers.forEach((p, i) => {
-      p.visible = stage === 'llegaste';
-      if (!p.visible) return;
-      const d = p.userData;
-      d.y -= d.v * dt; if (d.y < 0) d.y += 6;
-      p.position.set(d.x + Math.sin(time * 1.4 + i) * .3, d.y, d.z);
-      p.rotation.set(time * 2 + i, time * 3 + i, 0);
-    });
+    papers.visible = stage === 'llegaste';
+    if (papers.visible) {
+      for (let i = 0; i < 70; i += 1) {
+        const y = 6 - ((i * .7549) % 1 * 6 + time * (i % 4 ? 1 : 2)) % 6;
+        dummy.position.set((i * .618) % 1 * 8 - 4 + Math.sin(time * TURN + i) * .3, y, (i * .5698) % 1 * 5 - 2.5);
+        dummy.rotation.set(time * TURN * 2 + i, time * TURN * 3 + i, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+        papers.setMatrixAt(i, dummy.matrix);
+      }
+      papers.instanceMatrix.needsUpdate = true;
+    }
     renderer.render(scene, camera);
   }
   function loop(at) {
     frame = 0;
     if (dead) return;
-    const dt = Math.min((at - last) / 1000 || .016, .05);
+    // Se dibuja a la frecuencia pedida, no más: ahorra batería.
+    if (at - last < gap - 3) { schedule(); return; }
+    const passed = at - last;
     last = at;
-    draw(dt);
+    draw(Math.min(passed / 1000 || .016, .05));
+    // Si el equipo no llega, primero baja la definición y la frecuencia; si igual no alcanza, pasa al video.
+    if (passed < 1000 && ++counted > 15) {
+      slow = passed > Math.max(gap, 20) * 1.7 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 25) {
+        slow = 0; counted = 0;
+        if (renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); resize(); }
+        else if (gap < 33) gap = 1000 / 30;
+        else { giveUp(stage); return; }
+      }
+    }
     schedule();
   }
   function schedule() {
     if (dead || frame || !visible || document.hidden) return;
     if (calm.matches) { draw(5); return; }
+    if (force3d) return;
     frame = requestAnimationFrame(loop);
   }
   const sizes = new ResizeObserver(() => { resize(); schedule(); });
@@ -231,12 +351,27 @@ export function mount(host, first = 'buscando', dark = document.documentElement.
   const sight = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); });
   sight.observe(host);
   document.addEventListener('visibilitychange', schedule);
+  renderer.domElement.addEventListener('webglcontextlost', () => { if (!dead) giveUp(stage); });
+  function dress({ paint: color, plate: text } = {}) {
+    if (color !== undefined) car.userData.paint.color.setHex(paintOf(color));
+    const tag = car.userData.plate;
+    if (text !== undefined && tag.userData.text !== text) {
+      tag.userData.text = text;
+      tag.material.map?.dispose();
+      tag.material.map = text ? plateTexture(text) : null;
+      tag.material.needsUpdate = true;
+      tag.visible = Boolean(text);
+    }
+  }
+  dress({ paint, plate });
   resize();
   schedule();
   host.classList.add('is-ready');
 
   return {
-    set(name) { if (STAGES[name] && name !== stage) { stage = name; if (name === 'llegaste') car.rotation.y = .6; schedule(); } },
+    car: dress,
+    step: draw,
+    set(name) { if (STAGES[name] && name !== stage) { stage = name; if (name === 'llegaste') car.rotation.y = .6; resize(); schedule(); } },
     destroy() {
       if (dead) return;
       dead = true;
