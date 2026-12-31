@@ -11,6 +11,7 @@ COPY terms.html /usr/share/nginx/html/terms.html
 COPY support.html /usr/share/nginx/html/support.html
 COPY payment.html /usr/share/nginx/html/payment.html
 COPY pagar.html /usr/share/nginx/html/pagar.html
+COPY pago-demo.html /usr/share/nginx/html/pago-demo.html
 COPY css/ /usr/share/nginx/html/css/
 COPY assets/ /usr/share/nginx/html/assets/
 
