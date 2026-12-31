@@ -1577,7 +1577,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       }
       const LIVI_STATUS={pending:'buscando conductor',searching:'buscando conductor',assigned:'un conductor aceptó el viaje',scheduled:'el viaje está programado',arriving:'el conductor va en camino a buscarte',waiting:'el conductor llegó y te está esperando afuera',in_progress:'estás en viaje',conflict:'la central está revisando el viaje',completed:'el viaje terminó',cancelled:'el viaje fue cancelado',lost:'no se encontró conductor y el viaje se cerró'};
       function liviTripInfo(t){const first=v=>String(v||'').trim().split(/\s+/)[0]||null;const car=[t.vehicle_model,t.vehicle_color].filter(Boolean).join(' ').toLowerCase();return{estado:LIVI_STATUS[t.status]||t.status,origen:t.origin_short||t.origin||null,destino:t.destination_short||t.destination||null,conductor:first(t.driver_name||t.driver?.name),auto:car||null,patente:t.plate||null,precio:t.original_fare??t.fare??t.final_fare??null,minutos_para_llegar:t.eta_minutes??null,motivo_cancelacion:t.cancellation_reason||null,viaje_abierto:!['completed','cancelled','lost'].includes(t.status)}}
-      window.liviNotify=(t,first)=>{try{if(!LIVI.conv?.sendContextualUpdate)return;const i=liviTripInfo(t);LIVI.conv.sendContextualUpdate((first?'Estado actual del viaje del pasajero: ':'Novedad del viaje, contásela al pasajero: ')+i.estado+(i.conductor?'. Conductor: '+i.conductor:'')+(i.auto?', '+i.auto:'')+(i.patente?', patente '+i.patente:'')+'.')}catch(_){}};
+      window.liviNotify=(t,first)=>{try{if(!LIVI.conv?.sendContextualUpdate)return;const i=liviTripInfo(t);LIVI.conv.sendContextualUpdate((first?'Estado actual del viaje del pasajero: ':'Novedad del viaje, contásela al pasajero: ')+i.estado+(i.conductor?'. Conductor: '+i.conductor:'')+(i.auto?', '+i.auto:'')+(i.patente?', patente '+i.patente:'')+'.',{speak:!first})}catch(_){}};
       // Antes de abrir la voz: si hay un viaje abierto, Livi arranca contando cómo va (no pide origen y destino).
       async function liviTripContext(){
         const token=currentTrackingToken||loadActiveTrip()?.token;
@@ -1686,21 +1686,27 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         try{
           const probe=await navigator.mediaDevices.getUserMedia({audio:true});
           probe.getTracks().forEach(t=>t.stop());
-          const r=await fetch(API+'/passenger/voice/session?name='+encodeURIComponent(String(document.getElementById('contactName')?.value||'').trim().split(/\s+/)[0]),{headers:authHeaders(),cache:'no-store'});
+          const liviTrip=await liviTripContext();
+          const liviName=encodeURIComponent(String(document.getElementById('contactName')?.value||'').trim().split(/\s+/)[0]);
+          const liviOptions={
+            clientTools:{get_quote:liviGetQuote,confirm_trip:liviConfirm,trip_status:liviStatus,cancel_trip:liviCancel,get_wallet_balance:liviWalletBalance,get_trip_history:liviTripHistory,send_driver_message:liviSendDriverMessage,set_theme:liviSetTheme,set_large_text:liviSetLargeText,list_places:liviPlaces,add_place:liviAddPlace,remove_place:liviRemovePlace,list_coupons:liviCoupons,redeem_coupon:liviRedeemCoupon,set_notifications:liviSetNotifications,log_out:liviLogout},
+            onConnect:()=>{liviSet('on','Livi escuchando · hablá tranquilo');const tk=currentTrackingToken;if(tk)fetch(API+'/mobility/tracking/'+encodeURIComponent(tk),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(t=>{if(t)window.liviNotify(t,true)}).catch(()=>{})},
+            onDisconnect:()=>{LIVI.conv=null;liviSet('off','Livi inactiva')},
+            onError:()=>{LIVI.conv=null;liviSet('off','Se cortó Livi. Tocá para volver a hablar')},
+            onModeChange:m=>{if(LIVI.conv)liviSet('on',m?.mode==='speaking'?'Livi está hablando…':'Livi escuchando · hablá tranquilo')}
+          };
+          // Primero la voz de OpenAI; si está apagada o falla, la de ElevenLabs.
+          const {tryLive}=await import('./assets/livi-live.js?v=1');
+          const live=await tryLive({url:API+'/passenger/voice/live?name='+liviName,headers:authHeaders(),body:liviTrip,idleCloseMs:120000,...liviOptions});
+          if(live){LIVI.conv=live;return}
+          const r=await fetch(API+'/passenger/voice/session?name='+liviName,{headers:authHeaders(),cache:'no-store'});
           const d=await r.json().catch(()=>({}));
           if(!r.ok)throw Error(d.detail||'No pudimos conectar con Livi');
           const {Conversation}=await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.33.0/+esm');
           // WebRTC: audio de llamada real (en Android el websocket se escuchaba desafinado al arrancar).
           const liviOpts=(o)=>d.conversation_token?{conversationToken:d.conversation_token,connectionType:'webrtc',...o}:{signedUrl:d.signed_url,connectionType:'websocket',...o};
           const liviStartWith=async o=>{try{return await Conversation.startSession(liviOpts(o))}catch(e){if(!d.conversation_token)throw e;return await Conversation.startSession({signedUrl:d.signed_url,connectionType:'websocket',...o})}};
-          LIVI.conv=await liviStartWith({
-            dynamicVariables:{...(d.dynamic_variables||{}),...(await liviTripContext())},
-            clientTools:{get_quote:liviGetQuote,confirm_trip:liviConfirm,trip_status:liviStatus,cancel_trip:liviCancel,get_wallet_balance:liviWalletBalance,get_trip_history:liviTripHistory,send_driver_message:liviSendDriverMessage,set_theme:liviSetTheme,set_large_text:liviSetLargeText,list_places:liviPlaces,add_place:liviAddPlace,remove_place:liviRemovePlace,list_coupons:liviCoupons,redeem_coupon:liviRedeemCoupon,set_notifications:liviSetNotifications,log_out:liviLogout},
-            onConnect:()=>{liviSet('on','Livi escuchando · hablá tranquilo');const tk=currentTrackingToken;if(tk)fetch(API+'/mobility/tracking/'+encodeURIComponent(tk),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(t=>{if(t)window.liviNotify(t,true)}).catch(()=>{})},
-            onDisconnect:()=>{LIVI.conv=null;liviSet('off','Livi inactiva')},
-            onError:()=>{LIVI.conv=null;liviSet('off','Se cortó Livi. Tocá para volver a hablar')},
-            onModeChange:m=>{if(LIVI.conv)liviSet('on',m?.mode==='speaking'?'Livi está hablando…':'Livi escuchando · hablá tranquilo')}
-          });
+          LIVI.conv=await liviStartWith({...liviOptions,dynamicVariables:{...(d.dynamic_variables||{}),...liviTrip}});
         }catch(error){LIVI.conv=null;liviSet('off',error?.message||'No se pudo iniciar Livi')}
         finally{LIVI.starting=false}
       }
