@@ -63,8 +63,10 @@ Si se agregan archivos con caché, subir su `?v=`.
 - Choferes con el primer nombre solamente.
 - Servicios: Livre Express y Livre Ahorro.
 
-## Escena 3D del viaje
+## Escena 3D
 
-`assets/livre-3d.js` dibuja el auto y la ciudad (Three.js 0.170, copiado en `assets/vendor/`). `assets/livre-trip-scene.js` la carga recién cuando hay un viaje, muestra el cierre «¡Llegaste!» y desliza el auto en el mapa. Si el teléfono no puede dibujar en 3D, la pantalla funciona igual sin la escena.
+- `assets/livre-3d.js` dibuja el auto y la ciudad (Three.js 0.170, copiado en `assets/vendor/`). `assets/livre-scene.js` la carga sólo cuando hace falta. **Los dos archivos y `vendor/` son iguales en livre-pasajeros, livre-conductor (`assets/`) y livre-chatbot (`js/`)**: si se cambia uno, copiarlo a los otros dos y subir su `?v=`.
+- Sin aceleración gráfica, o si el equipo va lento, pasa solo a los videos de `vendor/3d-1/`. Si cambia la escena hay que volver a grabarlos en una carpeta nueva (`3d-2`), porque quedan guardados en el navegador.
+- `assets/livre-trip-scene.js` acompaña el viaje: etapas, color y patente del auto asignado, cierre «¡Llegaste!» y auto que se desliza en el mapa.
 
 `pago-demo.html` es sólo para la demo: el viaje Ahorro espera hasta que se toca «Ya pagué».

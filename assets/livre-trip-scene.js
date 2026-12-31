@@ -1,12 +1,13 @@
 /* Acompañamiento visual del viaje. Carga la escena 3D recién cuando hay un viaje, así la app abre igual de rápido.
    LivreTrip.status(estado) · LivreTrip.hide() · LivreTrip.done(viaje, alCerrar) · LivreTrip.glide(marcador, punto) */
 (function () {
-  const module3d = new URL('livre-3d.js?v=1', document.currentScript.src).href;
   const STAGE = { pending: 'buscando', searching: 'buscando', scheduled: 'buscando', assigned: 'encamino', arriving: 'afuera', waiting: 'afuera', in_progress: 'enviaje', completed: 'llegaste' };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let loading = null, live = null, stage = '';
-  const load = () => (loading ||= import(module3d).catch(() => { loading = null; return null; }));
+  let live = null, stage = '', car = {};
+  const load = () => window.LivreScene.load();
 
+  /* El auto de la escena toma el color y la patente del que viene a buscarte. */
+  function vehicle(color, plate) { car = { paint: color || '', plate: plate || '' }; live?.car(car); }
   async function status(name) {
     const next = STAGE[name];
     if (!next || next === 'llegaste') { hide(); return; }
@@ -17,7 +18,7 @@
     const lib = await load();
     const host = document.getElementById('trip3d');
     if (!lib || !host || !stage || live) { if (!lib) stage = ''; return; }
-    live = lib.mount(host, stage);
+    live = lib.mount(host, stage, car);
   }
   function hide() { stage = ''; live?.destroy(); live = null; }
 
@@ -25,7 +26,7 @@
   new MutationObserver(() => {
     if (!live) return;
     live.destroy(); live = null;
-    load().then(lib => { const host = document.getElementById('trip3d'); if (lib && host && stage && !live) live = lib.mount(host, stage); });
+    load().then(lib => { const host = document.getElementById('trip3d'); if (lib && host && stage && !live) live = lib.mount(host, stage, car); });
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   function done(trip, onClose) {
@@ -39,7 +40,7 @@
     el.querySelector('small').textContent = trip.driver ? 'Gracias por viajar con ' + trip.driver : 'Gracias por viajar con Livre';
     document.body.appendChild(el);
     let scene = null, closed = false;
-    load().then(lib => { if (lib && !closed) scene = lib.mount(el.querySelector('.trip-done-scene'), 'llegaste', true); });
+    load().then(lib => { if (lib && !closed) scene = lib.mount(el.querySelector('.trip-done-scene'), 'llegaste', { dark: true, ...car }); });
     const close = () => {
       if (closed) return;
       closed = true; clearTimeout(timer);
@@ -54,7 +55,7 @@
   }
 
   /* El auto se desliza entre una ubicación y la siguiente en lugar de saltar. */
-  function glide(marker, to, ms = 2600) {
+  function glide(marker, to, ms = 2800) {
     cancelAnimationFrame(marker._glide);
     const from = marker.getLatLng(), far = Math.hypot(from.lat - to[0], from.lng - to[1]) > .02;
     if (calm.matches || document.hidden || far) { marker.setLatLng(to); return; }
@@ -67,5 +68,5 @@
     };
     marker._glide = requestAnimationFrame(step);
   }
-  window.LivreTrip = { status, hide, done, glide };
+  window.LivreTrip = { status, vehicle, hide, done, glide };
 })();
