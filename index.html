@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wdth,wght@62..125,500..800&display=swap" rel="stylesheet">
   <script src="assets/livre-sound.js?v=2" data-base="assets/audio/"></script>
   <script src="assets/livre-address-suggest.js?v=2"></script>
+  <script src="assets/livre-trip-scene.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <style id="no-zoom">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
   <script>/* Pantalla fija: sin zoom por pellizco ni doble toque (los mapas conservan su propio zoom). */(function(){var stop=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,stop,{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1&&!(e.target.closest&&e.target.closest('.leaflet-container')))e.preventDefault()},{passive:false});})();</script>
@@ -622,6 +623,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
 
       <!-- ── Panel de seguimiento inline (misma pantalla) ── -->
       <div id="tripStatusPanel" class="panel form-panel" aria-live="polite">
+        <div id="trip3d" class="trip-3d" aria-hidden="true"></div>
         <div class="panel-heading">
           <div><h2 id="inlineTripTitle">Tu viaje</h2><p style="margin:5px 0 0;color:var(--muted);font-size:12px">Seguimiento</p></div>
           <span class="step">EN CURSO</span>
@@ -691,7 +693,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         searching:'Buscando conductor',
         scheduled:'Viaje programado',
         assigned:'Conductor asignado',
-        arriving:'El conductor está en camino',
+        arriving:'El conductor está afuera',
         waiting:'El conductor está afuera',
         in_progress:'Viaje en curso',
         conflict:'Estamos revisando el viaje',
@@ -741,7 +743,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       const MAP_DARK_LABELS='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
       function mapTileUrl(dark){return dark?'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}':'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'}
       window.applyMapTheme=function(theme){const dark=theme==='dark';(window.__livreMapLayers||[]).forEach(({base,labels})=>{base.setUrl(mapTileUrl(dark));labels.setOpacity(dark?1:0)})};
-      function baseMap(id){const m=L.map(id,{zoomControl:false}).setView([-38.7183,-62.2663],12);const dark=document.documentElement.dataset.theme==='dark';const base=L.tileLayer(mapTileUrl(dark),{attribution:'© Esri, HERE, Garmin, © OpenStreetMap contributors',maxZoom:19}).addTo(m);const labels=L.tileLayer(MAP_DARK_LABELS,{maxZoom:19,pane:'overlayPane',opacity:dark?1:0}).addTo(m);(window.__livreMapLayers=window.__livreMapLayers||[]).push({base,labels});base.on('tileerror',()=>{if(document.documentElement.dataset.theme!=='dark')base.setUrl('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}')});L.control.zoom({position:'bottomright'}).addTo(m);setTimeout(()=>m.invalidateSize(),100);return m}
+      function baseMap(id){const m=L.map(id,{zoomControl:false}).setView([-38.7183,-62.2663],12);const dark=document.documentElement.dataset.theme==='dark';const base=L.tileLayer(mapTileUrl(dark),{attribution:'© Esri, HERE, Garmin, © OpenStreetMap contributors',maxZoom:19}).addTo(m);const labels=L.tileLayer(MAP_DARK_LABELS,{maxZoom:19,pane:'overlayPane',opacity:dark?1:0}).addTo(m);(window.__livreMapLayers=window.__livreMapLayers||[]).push({base,labels});m.on('zoomend',()=>setTimeout(()=>[base,labels].forEach(l=>l._map&&l._pruneTiles?.()),1200));base.on('tileerror',()=>{if(document.documentElement.dataset.theme!=='dark')base.setUrl('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}')});L.control.zoom({position:'bottomright'}).addTo(m);setTimeout(()=>m.invalidateSize(),100);return m}
       // El servidor pide la localidad en cada dirección. Si el pasajero no la escribe, se asume Bahía Blanca.
       const LOCALITY_RE=/bah[ií]a\s*blanca|cerri|ingeniero\s*white|gr[uü]nbein/i;
       function withLocality(value){const v=String(value||'').trim();if(v.length<3||LOCALITY_RE.test(v))return v;return v.replace(/[,\s]+$/,'')+', Bahía Blanca'}
@@ -775,15 +777,17 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       // ── Render de estado: segunda pantalla (stand-by) ──
       function renderStatus(status){const node=$('trackStatus');node.className='status-row '+(['cancelled','lost','conflict'].includes(status)?'cancelled':(['pending','searching','scheduled'].includes(status)?'waiting':''));node.innerHTML='<strong>'+escapeHtml(statusLabels[status]||'Estado no disponible')+'</strong><span>●</span>';const cancel=$('cancelTrip');const locked=['completed','cancelled'].includes(status);setButton(cancel,status==='cancelled'?'Viaje cancelado':'Cancelar viaje',locked);}
 
-      const statusHints={pending:'Pagá con Mercado Pago y ahí buscamos conductor.',searching:'Estamos avisando a los conductores cercanos.',scheduled:'Te avisamos cuando se acerque la hora.',assigned:'Tu conductor ya aceptó el viaje.',arriving:'Está yendo a buscarte.',waiting:'Salí, te está esperando afuera.',in_progress:'Que disfrutes el viaje.',completed:'Gracias por viajar con Livre.'};
+      const statusHints={pending:'Pagá con Mercado Pago y ahí buscamos conductor.',searching:'Estamos avisando a los conductores cercanos.',scheduled:'Te avisamos cuando se acerque la hora.',assigned:'Está yendo a buscarte.',arriving:'Salí, te está esperando.',waiting:'Salí, te está esperando afuera.',in_progress:'Que disfrutes el viaje.',completed:'Gracias por viajar con Livre.'};
       // ── Render de estado: panel inline ──
       function renderInlineStatus(status){
         const node=$('inlineTrackStatus');
-        const isArrived=status==='waiting';
+        const isArrived=status==='arriving'||status==='waiting';
+        window.LivreTrip?.status(status);
         const isNeg=['cancelled','lost','conflict'].includes(status);
         const isSearch=['pending','searching','scheduled'].includes(status);
-        node.className='status-row '+(isNeg?'cancelled':isSearch?'waiting':isArrived?'arrived':'');
-        node.innerHTML='<i class="status-pulse" aria-hidden="true"></i><div class="status-copy"><strong>'+escapeHtml(statusLabels[status]||'Estado no disponible')+'</strong>'+(statusHints[status]?'<small>'+escapeHtml(statusHints[status])+'</small>':'')+'</div>';
+        // Sólo se redibuja cuando cambia: así la animación no se corta en cada consulta.
+        if(node.dataset.shown!==status){node.dataset.shown=status;node.className='status-row '+(isNeg?'cancelled':isSearch?'waiting':isArrived?'arrived':'');
+        node.innerHTML='<i class="status-pulse" aria-hidden="true"></i><div class="status-copy"><strong>'+escapeHtml(statusLabels[status]||'Estado no disponible')+'</strong>'+(statusHints[status]?'<small>'+escapeHtml(statusHints[status])+'</small>':'')+'</div>';}
         $('tripStatusPanel').dataset.status=status||'';
         const cancel=$('inlineCancelTrip');
         const locked=['completed','cancelled'].includes(status);
@@ -825,14 +829,16 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         $('inlineVehicleInfo').textContent=parts.length?parts.join(' · '):'Vehículo Livre';
       }
 
+      // La ruta se encuadra en la parte del mapa que no tapa el panel.
+      function trackFit(maxZoom){const box=$('tripStatusPanel').getBoundingClientRect(),phone=innerWidth<=700,open=box.height>0;return{paddingTopLeft:[!phone&&open?box.right+30:44,phone?90:70],paddingBottomRight:[44,phone&&open?Math.min(innerHeight-box.top,innerHeight-190)+24:48],maxZoom,animate:true,duration:.8}}
       function fitFullTrackingRoute(){
         if(!trackMap||!trackRouteLine)return;
         const bounds=trackRouteLine.getBounds();
         if(_ghostLine)bounds.extend(_ghostLine.getBounds());
-        trackMap.fitBounds(bounds,{padding:[48,48],maxZoom:16,animate:false});
+        trackMap.fitBounds(bounds,trackFit(16));
         if(!window._fullRouteRecenterTimer) window._fullRouteRecenterTimer=setInterval(()=>{if(trackMap&&trackRouteLine)fitFullTrackingRoute()},10000);
       }
-      function updateLocation(trip){const terminal=['completed','cancelled'].includes(trip.status);if(terminal){$('trackUpdated').textContent=statusLabels[trip.status];return}if(Number.isFinite(trip.latitude)&&Number.isFinite(trip.longitude)){const point=[trip.latitude,trip.longitude];_carHeading=getCarHeading(point);const carIcon=makeDynamicCarIcon(_carHeading);if(!trackMarker){trackMarker=L.marker(point,{icon:carIcon,title:'Vehículo Livre'}).addTo(trackMap);}else{trackMarker.setLatLng(point);trackMarker.setIcon(carIcon);}_prevCarPos=point;const parsed=trip.location_updated_at?Date.parse(trip.location_updated_at):NaN;const age=Number.isFinite(parsed)?Math.max(0,Date.now()-parsed):null;const txt=age===null?'Ubicación recibida':age<60000?'Ubicación actualizada hace menos de un minuto':'Última ubicación hace '+Math.round(age/60000)+' min';$('trackUpdated').textContent=txt;$('inlineTrackUpdated').textContent=txt;}else{const txt=['pending','searching'].includes(trip.status)?'Esperando asignación':'Esperando ubicación del conductor';$('trackUpdated').textContent=txt;$('inlineTrackUpdated').textContent=txt;}}
+      function updateLocation(trip){const terminal=['completed','cancelled'].includes(trip.status);if(terminal){$('trackUpdated').textContent=statusLabels[trip.status];return}if(Number.isFinite(trip.latitude)&&Number.isFinite(trip.longitude)){const point=[trip.latitude,trip.longitude];_carHeading=getCarHeading(point);const carIcon=makeDynamicCarIcon(_carHeading);if(!trackMarker){trackMarker=L.marker(point,{icon:carIcon,title:'Vehículo Livre'}).addTo(trackMap);}else{window.LivreTrip.glide(trackMarker,point);trackMarker.setIcon(carIcon);}_prevCarPos=point;const parsed=trip.location_updated_at?Date.parse(trip.location_updated_at):NaN;const age=Number.isFinite(parsed)?Math.max(0,Date.now()-parsed):null;const txt=age===null?'Ubicación recibida':age<60000?'Ubicación actualizada hace menos de un minuto':'Última ubicación hace '+Math.round(age/60000)+' min';$('trackUpdated').textContent=txt;$('inlineTrackUpdated').textContent=txt;}else{const txt=['pending','searching'].includes(trip.status)?'Esperando asignación':'Esperando ubicación del conductor';$('trackUpdated').textContent=txt;$('inlineTrackUpdated').textContent=txt;}}
 
       // ── Iconos SVG profesionales ──
       // Origen: círculo teal grande con punto central y sombra
@@ -916,7 +922,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         if(phaseChanged){
           const bounds=trackRouteLine.getBounds();
           if(_ghostLine)bounds.extend(_ghostLine.getBounds());
-          trackMap.fitBounds(bounds,{padding:[48,48],maxZoom:14,animate:false});
+          trackMap.fitBounds(bounds,trackFit(16));
         }
       }
 
@@ -925,6 +931,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
       function resetTrackingView(message=''){
         trackingPolling?.stop();passengerChatPolling?.stop();
         trackingPolling=null;passengerChatPolling=null;
+        window.LivreTrip?.hide();$('inlineTrackStatus').dataset.shown='';
         trackMap?.remove();trackMap=null;trackMarker=null;trackRouteLine=null;trackRouteStops=[];trackRoutePhase='';currentTrackingToken='';_prevCarPos=null;_carHeading=0;_ghostLine=null;_ghostStops=[];
         window._fullRouteRecenterTimer && (clearInterval(window._fullRouteRecenterTimer),window._fullRouteRecenterTimer=null);
         quoteRequestSequence += 1; routePreviewRequest += 1;
@@ -948,7 +955,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         $('origin').value='';$('destination').value='';$('fare').dataset.value='';
         currentQuote=null;renderServiceOptions();
         if(message)showRequestError(message);
-        setTimeout(()=>{map.invalidateSize();$('origin')?.focus()},100);
+        setTimeout(()=>{map.invalidateSize();if($('liviIntro').classList.contains('hidden'))$('origin')?.focus()},100);
       }
 
       function showPassengerCancellationPopup(reason){
@@ -983,8 +990,15 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
             const reason=String(trip.cancellation_reason||'').replace(/^cancelled_by_passenger:\s*/i,'').trim();
             showPassengerCancellationPopup(reason?`Motivo informado: ${reason}`:'El viaje fue cancelado.');
           }
+          if(trip.status==='completed'){
+            // Llegó: despedida breve y de vuelta a la pantalla de inicio, como recién abierta.
+            trackingPolling?.stop();clearActiveTrip();
+            const paid=trip.original_fare??trip.fare;
+            window.LivreTrip.done({destination:trip.destination_short||trip.destination,driver:trip.driver_name,fare:paid==null?'':new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(paid)},()=>{resetTrackingView();window.liviIntroShow?.()});
+            return;
+          }
           clearActiveTrip();
-          resetTrackingView(trip.status==='completed'?'El viaje anterior ya finalizó. Podés pedir uno nuevo.':'El viaje anterior ya no está activo. Podés pedir uno nuevo.');
+          resetTrackingView('El viaje anterior ya no está activo. Podés pedir uno nuevo.');
           return;
         }
         // Actualizar direcciones
@@ -1228,7 +1242,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
     const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Number(n||0));
     const when=s=>{try{return new Date(s).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch{return ''}};
-    const statusLabel={searching:'Buscando chofer',assigned:'Chofer asignado',arriving:'Chofer llegando',in_progress:'En viaje',completed:'Completado',cancelled:'Cancelado'};
+    const statusLabel={searching:'Buscando chofer',assigned:'Chofer asignado',arriving:'Chofer afuera',in_progress:'En viaje',completed:'Completado',cancelled:'Cancelado'};
     const authed=()=>Boolean(passengerSession?.token);
     const api=(path,opts={})=>fetch(API+path,{...opts,headers:{...(opts.body?{'Content-Type':'application/json'}:{}),...authHeaders()}}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||'No pudimos completar la acción');return d});
 
@@ -1503,6 +1517,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
         msg('Abriendo Mercado Pago…');
         try{
           const d=await api('/payments/passenger/wallet-pay',{method:'POST',body:JSON.stringify({origin,destination,service_type_id:2,mode:'mp'})});
+          if(d.preference_id==='demo'&&d.payment_url){location.href=d.payment_url;return}
           if(!window.livreCheckout(d.preference_id)){msg('Pagos no disponibles en este momento.');return}
           msg('Completá el pago en la ventana de Mercado Pago. Confirmamos el viaje en cuanto se apruebe.');
           window.livreWaitPayment(d.reference,finish,st=>msg(st==='timeout'?'Todavía no recibimos el pago. Si ya pagaste, esperá un momento y recargá.':'El pago no se completó. Podés intentar de nuevo.'));
@@ -1579,7 +1594,7 @@ html[data-theme="dark"] .intro .eyebrow{background:#e8003d26;color:#ff6b8a}
           return 'Listo, pedí tu viaje. Te aviso cuando un conductor lo acepte.';
         }catch(error){return 'No se pudo pedir el viaje: '+error.message}
       }
-      const LIVI_STATUS={pending:'buscando conductor',searching:'buscando conductor',assigned:'un conductor aceptó el viaje',scheduled:'el viaje está programado',arriving:'el conductor va en camino a buscarte',waiting:'el conductor llegó y te está esperando afuera',in_progress:'estás en viaje',conflict:'la central está revisando el viaje',completed:'el viaje terminó',cancelled:'el viaje fue cancelado',lost:'no se encontró conductor y el viaje se cerró'};
+      const LIVI_STATUS={pending:'buscando conductor',searching:'buscando conductor',assigned:'un conductor aceptó el viaje y va en camino a buscarte',scheduled:'el viaje está programado',arriving:'el conductor llegó y te está esperando afuera',waiting:'el conductor llegó y te está esperando afuera',in_progress:'estás en viaje',conflict:'la central está revisando el viaje',completed:'el viaje terminó',cancelled:'el viaje fue cancelado',lost:'no se encontró conductor y el viaje se cerró'};
       function liviTripInfo(t){const first=v=>String(v||'').trim().split(/\s+/)[0]||null;const car=[t.vehicle_model,t.vehicle_color].filter(Boolean).join(' ').toLowerCase();return{estado:LIVI_STATUS[t.status]||t.status,origen:t.origin_short||t.origin||null,destino:t.destination_short||t.destination||null,conductor:first(t.driver_name||t.driver?.name),auto:car||null,patente:t.plate||null,precio:t.original_fare??t.fare??t.final_fare??null,minutos_para_llegar:t.eta_minutes??null,motivo_cancelacion:t.cancellation_reason||null,viaje_abierto:!['completed','cancelled','lost'].includes(t.status)}}
       window.liviNotify=(t,first)=>{try{if(!LIVI.conv?.sendContextualUpdate)return;const i=liviTripInfo(t);LIVI.conv.sendContextualUpdate((first?'Estado actual del viaje del pasajero: ':'Novedad del viaje, contásela al pasajero: ')+i.estado+(i.conductor?'. Conductor: '+i.conductor:'')+(i.auto?', '+i.auto:'')+(i.patente?', patente '+i.patente:'')+'.',{speak:!first})}catch(_){}};
       // Antes de abrir la voz: si hay un viaje abierto, Livi arranca contando cómo va (no pide origen y destino).
@@ -1950,6 +1965,6 @@ body{padding-bottom:90px}
   window.maybePassengerTour=maybeShow;
 })();
 </script>
-<link rel="stylesheet" href="css/ui-refresh.css?v=ui-20261220-sug2">
+<link rel="stylesheet" href="css/ui-refresh.css?v=ui-20261231-3d1">
 </body>
 </html>

@@ -551,7 +551,7 @@ html body #tripStatusPanel .trip-steps-labels { display: grid; grid-template-col
 html body #tripStatusPanel:is([data-status="pending"], [data-status="searching"], [data-status="scheduled"]) .trip-steps i:nth-child(1)::after { animation: uiStepLoad 1.6s ease-in-out infinite; }
 html body #tripStatusPanel:is([data-status="assigned"], [data-status="arriving"], [data-status="waiting"], [data-status="in_progress"], [data-status="completed"]) .trip-steps i:nth-child(1)::after,
 html body #tripStatusPanel:is([data-status="assigned"], [data-status="arriving"], [data-status="waiting"], [data-status="in_progress"], [data-status="completed"]) .trip-steps i:nth-child(2)::after,
-html body #tripStatusPanel:is([data-status="waiting"], [data-status="in_progress"], [data-status="completed"]) .trip-steps i:nth-child(3)::after,
+html body #tripStatusPanel:is([data-status="arriving"], [data-status="waiting"], [data-status="in_progress"], [data-status="completed"]) .trip-steps i:nth-child(3)::after,
 html body #tripStatusPanel:is([data-status="in_progress"], [data-status="completed"]) .trip-steps i:nth-child(4)::after { transform: scaleX(1); }
 @keyframes uiStepLoad { 0% { transform: scaleX(0); transform-origin: left } 50% { transform: scaleX(1); transform-origin: left } 51% { transform-origin: right } 100% { transform: scaleX(0); transform-origin: right } }
 
@@ -652,3 +652,66 @@ html body .livi-route-go:active { transform: scale(.98); }
 html[data-theme="light"] .lv-suggest { background: #fff; border-color: #e3e8ef; box-shadow: 0 18px 44px rgba(15, 25, 35, .16); }
 html[data-theme="light"] .lv-suggest-item { color: #0f1923; }
 html[data-theme="light"] .lv-suggest-item:hover, html[data-theme="light"] .lv-suggest-item.is-active { background: #f3f5f8; }
+
+/* ═══════════════════════════════════════════════════════════════
+   Profundidad y movimiento: escena 3D del viaje, llegada y pases de pantalla
+═══════════════════════════════════════════════════════════════ */
+html body .trip-3d { position: relative; height: 0; margin: 0; overflow: hidden; opacity: 0; transition: height .6s var(--ui-ease), opacity .6s ease, margin .6s var(--ui-ease); pointer-events: none; }
+html body .trip-3d.is-ready { height: 144px; margin: -22px -22px 6px; opacity: 1; }
+html[data-theme="light"] body .trip-3d { background: linear-gradient(#e9edf3 60%, transparent); }
+html body .trip-3d canvas { display: block; width: 100% !important; height: 144px !important; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+@media (max-width: 700px) {
+  html body .trip-3d.is-ready { height: 138px; margin: -26px -18px 4px; }
+  html body .trip-3d canvas { height: 138px !important; }
+  html body #requestView #tripStatusPanel { max-height: 70dvh !important; }
+  html body #requestView #tripStatusPanel::before { z-index: 2; background: rgba(255, 255, 255, .45); }
+}
+
+html body #tripStatusPanel .trip-3d.is-ready + .panel-heading::before { display: none; }
+@keyframes uiFlipIn { from { opacity: 0; transform: perspective(700px) rotateX(-70deg) translateY(-8px) } to { opacity: 1; transform: perspective(700px) } }
+@keyframes uiTurnIn { from { opacity: 0; transform: perspective(900px) rotateY(-38deg) translateX(-24px) } to { opacity: 1; transform: perspective(900px) } }
+html body #tripStatusPanel .status-copy { animation: uiFlipIn .55s var(--ui-ease) both; transform-origin: top; }
+html body #tripStatusPanel .driver-card:not(.hidden) { animation: uiTurnIn .7s var(--ui-ease) both; transform-origin: left; }
+
+/* Los servicios se inclinan al tocarlos */
+html body #requestForm .service-option,
+html body .livi-pick-opt { transition: transform .3s var(--ui-ease), border-color .25s, background .25s, box-shadow .3s; }
+html body #requestForm .service-option:active,
+html body .livi-pick-opt:active { transform: perspective(700px) rotateX(9deg) scale(.97) !important; }
+html body .livi-pick:not([hidden]) .livi-pick-opt { animation: uiFlipIn .5s var(--ui-ease) both; }
+html body .livi-pick:not([hidden]) .livi-pick-opt:nth-child(2) { animation-delay: .08s; }
+html body .livi-pick-opt.selected { box-shadow: 0 10px 26px rgba(232, 0, 61, .28); }
+
+/* Pases de pantalla: la que sale se despide en vez de cortarse */
+html body .livi-intro { transition: opacity .4s ease, transform .5s var(--ui-ease), display .5s allow-discrete; }
+html body .livi-intro.hidden { opacity: 0; transform: scale(1.06); pointer-events: none; }
+html body .account-modal { transition: opacity .25s ease, display .25s allow-discrete; }
+html body .account-modal.hidden { opacity: 0; pointer-events: none; }
+html body .acct-panel { transition: transform .32s var(--ui-ease), display .32s allow-discrete; }
+html body .acct-panel.hidden { transform: translateX(100%); pointer-events: none; }
+
+/* ¡Llegaste! */
+html body .trip-done {
+  position: fixed; inset: 0; z-index: 3000; display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  background: radial-gradient(80% 50% at 50% 34%, #5a0d25 0, #0c0d10 78%); color: #f2f3f5; text-align: center;
+  animation: uiDoneIn .6s var(--ui-ease) both;
+}
+html body .trip-done:focus { outline: none; }
+html body .trip-done.is-leaving { opacity: 0; transform: scale(1.05); transition: opacity .4s ease, transform .4s ease; animation: none; pointer-events: none; }
+@keyframes uiDoneIn { from { opacity: 0; transform: translateY(6%) } to { opacity: 1; transform: none } }
+html body .trip-done-scene { min-height: 0; overflow: hidden; }
+html body .trip-done-scene canvas { display: block; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity .5s; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 80%, transparent); }
+html body .trip-done-scene.is-ready canvas { opacity: 1; }
+html body .trip-done-copy { display: grid; justify-items: center; gap: 8px; width: min(420px, 100%); margin: 0 auto; padding: 0 24px max(32px, env(safe-area-inset-bottom)); }
+html body .trip-done-copy > * { animation: uiFlipIn .6s var(--ui-ease) .25s both; }
+html body .trip-done-copy > :nth-child(2) { animation-delay: .33s; }
+html body .trip-done-copy > :nth-child(3) { animation-delay: .41s; }
+html body .trip-done-copy > :nth-child(n + 4) { animation-delay: .49s; }
+html body .trip-done h2 { margin: 0; font-family: var(--display); font-variation-settings: "wdth" 114; font-size: 44px; font-weight: 800; letter-spacing: -.02em; }
+html body .trip-done p { margin: 0; font-size: 16px; color: #c9ccd3; }
+html body .trip-done-fare { font-family: var(--display); font-size: 30px; font-weight: 800; }
+html body .trip-done-fare:empty { display: none; }
+html body .trip-done small { font-size: 14px; color: #a4a9b3; }
+html body .trip-done .btn { width: 100%; min-height: 56px; margin-top: 14px; border-radius: 999px !important; font-size: 16px; font-weight: 700; }
+html body .trip-done-copy > .trip-done-timer { width: 90px; height: 3px; margin-top: 8px; border-radius: 9px; background: rgba(255, 255, 255, .6); animation: uiDoneTimer 7s linear both; }
+@keyframes uiDoneTimer { from { transform: scaleX(1) } to { transform: scaleX(0) } }
