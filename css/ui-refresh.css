@@ -22,14 +22,14 @@ html body .livi-ask {
 }
 html body .livi-ask input {
   width: 100%; height: 54px; padding: 0 112px 0 20px; border: 1px solid var(--line, #e3e8ef);
-  border-radius: 999px; background: #fff; font-weight: 500; font-size: 16px;
+  border-radius: 999px; background: #fff; font-weight: 500; font-size: 18px;
   box-shadow: 0 10px 30px rgba(15, 25, 35, .08);
   transition: border-color .2s, box-shadow .2s;
 }
 html body .livi-ask input:focus { border-color: #e8003d; box-shadow: 0 0 0 4px rgba(232, 0, 61, .12), 0 10px 30px rgba(15, 25, 35, .08); }
 html body .livi-ask button {
   position: absolute; top: 6px; right: 6px; bottom: 6px;
-  padding: 0 20px; border-radius: 999px; font-weight: 700; font-size: 15px;
+  padding: 0 20px; border-radius: 999px; font-weight: 700; font-size: 17px;
   transition: filter .2s, transform .15s;
 }
 html body .livi-ask button:hover { filter: brightness(1.06); }
@@ -58,7 +58,7 @@ html body .field label,
 html body .form-label,
 html body .field > span {
   text-transform: none !important; letter-spacing: 0 !important;
-  font-size: 13px !important; font-weight: 600 !important;
+  font-size: 15px !important; font-weight: 600 !important;
 }
 html body .input-wrap { border-radius: 14px; transition: border-color .2s, box-shadow .2s; }
 html body .input-wrap:focus-within { border-color: #e8003d; box-shadow: 0 0 0 3px rgba(232, 0, 61, .12); }
@@ -162,7 +162,7 @@ html body #requestForm .input-wrap {
 }
 html[data-theme="dark"] body #requestForm .input-wrap { background: #1a2633 !important; }
 html body #requestForm .input-wrap:focus-within { border-color: #e8003d !important; background: transparent !important; }
-html body #requestForm .input-wrap input { background: transparent !important; border: 0 !important; font-size: 15px; font-weight: 500; }
+html body #requestForm .input-wrap input { background: transparent !important; border: 0 !important; font-size: 17px; font-weight: 500; }
 
 /* Servicios: tarjetas con ícono, nombre y precio */
 html body .service-options { display: grid; gap: 8px; }
@@ -177,16 +177,16 @@ html body .service-option::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101820' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 16V11l2-5h10l2 5v5'/%3E%3Cpath d='M3 16h18v2H3z'/%3E%3Ccircle cx='7.5' cy='13' r='1'/%3E%3Ccircle cx='16.5' cy='13' r='1'/%3E%3C/svg%3E");
 }
 
-html body .service-option strong { display: block; font-size: 15px; }
-html body .service-option small { display: block; margin-top: 2px; font-size: 12px; opacity: .75; }
-html body .service-option b { font-size: 16px; font-weight: 700; }
+html body .service-option strong { display: block; font-size: 17px; }
+html body .service-option small { display: block; margin-top: 2px; font-size: 15px; opacity: .75; }
+html body .service-option b { font-size: 18px; font-weight: 700; }
 html body .service-option.selected { border-color: #e8003d !important; background: rgba(232, 0, 61, .05) !important; box-shadow: none !important; }
 html body .service-field > label { margin-top: 6px; }
 
 /* Botón principal grande */
 html body #requestForm .form-actions { position: sticky; bottom: -22px; margin: 14px -22px -22px; padding: 12px 22px 22px; background: inherit; }
-html body #requestButton { width: 100%; min-height: 54px; font-size: 16px !important; letter-spacing: 0 !important; border-radius: 16px !important; }
-html body #requestForm .form-note { font-size: 11px; opacity: .7; margin-top: 10px; }
+html body #requestButton { width: 100%; min-height: 54px; font-size: 18px !important; letter-spacing: 0 !important; border-radius: 16px !important; }
+html body #requestForm .form-note { font-size: 15px; opacity: .7; margin-top: 10px; }
 
 /* Celular: hoja inferior con manija */
 @media (max-width: 700px) {
@@ -219,24 +219,24 @@ html body:has(#requestView:not(.hidden)) #liviButton { top: calc(var(--hdr) + 86
 html body #tripStatusPanel .panel-heading h2 { font-size: 24px !important; font-weight: 700 !important; letter-spacing: -.02em; }
 html body #tripStatusPanel .panel-heading .step { display: none; }
 html body #tripStatusPanel .status-row { border-radius: 14px !important; padding: 14px 16px !important; }
-html body #tripStatusPanel .status-row strong { font-size: 15px !important; }
-html body #tripStatusPanel .route-label { text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; font-weight: 600 !important; }
-html body #tripStatusPanel .route-address { font-size: 15px !important; }
+html body #tripStatusPanel .status-row strong { font-size: 17px !important; }
+html body #tripStatusPanel .route-label { text-transform: none !important; letter-spacing: 0 !important; font-size: 15px !important; font-weight: 600 !important; }
+html body #tripStatusPanel .route-address { font-size: 17px !important; }
 html body #tripStatusPanel .driver-card { padding: 14px !important; border: 1px solid var(--line) !important; border-radius: 16px !important; }
-html body #tripStatusPanel .driver-avatar { width: 48px !important; height: 48px !important; border-radius: 50% !important; font-size: 18px !important; }
+html body #tripStatusPanel .driver-avatar { width: 48px !important; height: 48px !important; border-radius: 50% !important; font-size: 20px !important; }
 html body #tripStatusPanel .inline-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; }
 html body #tripStatusPanel .inline-actions .btn {
-  min-height: 48px; border-radius: 14px !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 14px !important; font-weight: 600 !important;
+  min-height: 48px; border-radius: 14px !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 16px !important; font-weight: 600 !important;
 }
 html body #inlineCancelTrip { background: transparent !important; color: #e8003d !important; border: 1.5px solid #e8003d !important; box-shadow: none !important; }
 
 /* ═══════════════════════════════════════════════════════════════
    Estilo de la presentación: oscuro, títulos anchos, contraste fuerte.
 ═══════════════════════════════════════════════════════════════ */
-:root { --display: "Archivo", "Inter", system-ui, sans-serif; }
+:root { --display: "Inter", system-ui, sans-serif; }
 html[data-theme="dark"] {
   --bg: #0a0b0d; --panel: #121418; --raised: #1b1e24; --line: #262a31;
-  --ink: #f2f3f5; --ink-2: #c9ccd2; --muted: #8a8f98; --soft: #1b1e24;
+  --ink: #f2f3f5; --ink-2: #c9ccd2; --muted: #d5d9df; --soft: #1b1e24;
 }
 html[data-theme="dark"] body .app-header { background: #000 !important; box-shadow: 0 1px 0 #ffffff10 !important; }
 
@@ -257,22 +257,22 @@ html[data-theme="dark"] body #requestView #tripStatusPanel {
 }
 html[data-theme="dark"] body #requestForm .input-wrap { background: #1b1e24 !important; }
 html[data-theme="dark"] body #requestForm .input-wrap input { color: #f2f3f5 !important; }
-html[data-theme="dark"] body #requestForm .input-wrap input::placeholder { color: #6f747d; }
+html[data-theme="dark"] body #requestForm .input-wrap input::placeholder { color: #c9ccd3; }
 html[data-theme="dark"] body .service-option { background: #1b1e24 !important; border-color: #262a31 !important; color: #f2f3f5 !important; }
 html[data-theme="dark"] body .service-option.selected { border-color: #e8003d !important; background: rgba(232, 0, 61, .1) !important; }
 html[data-theme="dark"] body .service-option::before { background-color: #262a31; filter: none !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2f3f5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 16V11l2-5h10l2 5v5'/%3E%3Cpath d='M3 16h18v2H3z'/%3E%3Ccircle cx='7.5' cy='13' r='1'/%3E%3Ccircle cx='16.5' cy='13' r='1'/%3E%3C/svg%3E"); }
-html[data-theme="dark"] body .service-empty { border-color: #262a31 !important; color: #8a8f98 !important; background: transparent !important; }
+html[data-theme="dark"] body .service-empty { border-color: #262a31 !important; color: #d5d9df !important; background: transparent !important; }
 
 /* "+ Agregar dirección" como enlace discreto */
 html body #addDestinationBtn {
   min-height: 34px !important; height: auto !important; padding: 4px 2px !important; margin: 2px 0 8px !important;
   border: 0 !important; background: transparent !important; box-shadow: none !important;
-  color: #e8003d !important; font-size: 14px !important; font-weight: 600 !important;
+  color: #e8003d !important; font-size: 16px !important; font-weight: 600 !important;
 }
 html body #addDestinationBtn:hover { text-decoration: underline; }
 
 /* Botón principal: deshabilitado gris, no rosa lavado */
-html body #requestButton:disabled { background: var(--raised, #e9ecf0) !important; color: var(--muted, #8a8f98) !important; border-color: transparent !important; box-shadow: none !important; opacity: 1 !important; }
+html body #requestButton:disabled { background: var(--raised, #e9ecf0) !important; color: var(--muted, #d5d9df) !important; border-color: transparent !important; box-shadow: none !important; opacity: 1 !important; }
 html body #requestButton:not(:disabled) { box-shadow: 0 10px 26px rgba(232, 0, 61, .35) !important; }
 
 /* Cartel "Tu recorrido" sobre el mapa */
@@ -280,7 +280,7 @@ html[data-theme="dark"] body #requestView .map-title { background: rgba(18, 20, 
 
 /* Mapa oscuro: controles a tono */
 html[data-theme="dark"] body .leaflet-control-zoom a { background: #121418 !important; color: #f2f3f5 !important; border-color: #262a31 !important; }
-html[data-theme="dark"] body .leaflet-control-attribution { background: rgba(0,0,0,.6) !important; color: #8a8f98 !important; }
+html[data-theme="dark"] body .leaflet-control-attribution { background: rgba(0,0,0,.6) !important; color: #d5d9df !important; }
 html[data-theme="dark"] body .leaflet-control-attribution a { color: #c9ccd2 !important; }
 
 /* ── Pantalla de Livi: negra, con brillo rojo y título grande ── */
@@ -290,7 +290,7 @@ html body .livi-intro {
 }
 html body .livi-intro::before {
   content: "LIVRE"; position: absolute; top: max(22px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-  font-family: var(--display); font-variation-settings: "wdth" 125; font-weight: 800; font-size: 14px; letter-spacing: .5em; color: #f2f3f5; opacity: .9;
+  font-family: var(--display); font-variation-settings: "wdth" 125; font-weight: 800; font-size: 16px; letter-spacing: .5em; color: #f2f3f5; opacity: .9;
 }
 html body .livi-intro-ring { border-color: rgba(232, 0, 61, .55) !important; }
 html body .livi-intro-bubble {
@@ -302,7 +302,7 @@ html body .livi-ask input {
   background: #16181d !important; border-color: #2a2e35 !important; color: #f2f3f5 !important;
   box-shadow: 0 16px 40px rgba(0, 0, 0, .45) !important;
 }
-html body .livi-ask input::placeholder { color: #6f747d; }
+html body .livi-ask input::placeholder { color: #c9ccd3; }
 html body .livi-ask input:focus { border-color: #e8003d !important; box-shadow: 0 0 0 4px rgba(232, 0, 61, .2), 0 16px 40px rgba(0,0,0,.45) !important; }
 html body .livi-ask button::after { content: " →"; }
 html body #liviIntroTalk {
@@ -359,7 +359,7 @@ html[data-theme="dark"] body #themeToggle { --ico: url("data:image/svg+xml,%3Csv
 html body .app-header .account-bar button,
 html body .app-header .account-bar a {
   height: 36px !important; min-height: 36px !important; padding: 0 16px !important; border-radius: 999px !important;
-  font-size: 14px !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important;
+  font-size: 16px !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important;
 }
 
 /* El mapa ocupa toda la pantalla, también detrás del encabezado */
@@ -372,7 +372,7 @@ html body #requestView .map-title {
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 24px rgba(0, 0, 0, .3) !important;
 }
 html body #requestView .map-title strong { display: none !important; }
-html body #requestView .map-title .route-status { margin: 0 !important; font-size: 12.5px !important; font-weight: 600; color: inherit !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #requestView .map-title .route-status { margin: 0 !important; font-size: 15px !important; font-weight: 600; color: inherit !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html body #requestView .map-title::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(232, 0, 61, .2); }
 
 /* Tarjeta del pedido: más aire, sin bordes duros */
@@ -386,7 +386,7 @@ html[data-theme="dark"] body #requestView #tripStatusPanel { background: rgba(14
 html body #requestForm .panel-heading { display: block !important; margin: 0 0 18px !important; }
 html body #requestForm .hello-eyebrow {
   display: inline-flex; align-items: center; gap: 7px; margin-bottom: 6px;
-  font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+  font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
 }
 html body #requestForm .hello-eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(232, 0, 61, .22); }
 html body #requestForm .panel-heading h2 { font-size: 30px !important; line-height: 1.05 !important; margin: 0 !important; }
@@ -420,7 +420,7 @@ html[data-theme="light"] body #requestForm .route-box .input-wrap .marker { back
 html body #requestForm .route-box .input-wrap.destination .marker {
   border-radius: 3px !important; background: var(--accent) !important; box-shadow: 0 0 0 4px rgba(232, 0, 61, .22) !important;
 }
-html body #requestForm .route-box .input-wrap input { height: 56px; padding: 0 !important; font-size: 16px !important; font-weight: 600 !important; }
+html body #requestForm .route-box .input-wrap input { height: 56px; padding: 0 !important; font-size: 18px !important; font-weight: 600 !important; }
 html body #requestForm .route-box .input-wrap input::placeholder { font-weight: 500; }
 html body #requestForm .route-box .locate-button {
   width: 38px !important; height: 38px !important; border: 0 !important; border-radius: 50% !important;
@@ -434,22 +434,22 @@ html body #requestForm .extra-row .extra-remove {
   flex: none; width: 32px !important; height: 32px !important; min-height: 0 !important; margin-right: 10px; padding: 0 !important;
   border: 0 !important; border-radius: 50% !important; background: rgba(140, 146, 156, .16) !important; font-size: 0 !important; position: relative;
 }
-html body #requestForm .extra-row .extra-remove::before { content: "×"; font-size: 20px; line-height: 32px; color: var(--muted, #8a8f98); }
+html body #requestForm .extra-row .extra-remove::before { content: "×"; font-size: 21px; line-height: 32px; color: var(--muted, #d5d9df); }
 
 /* "+ Agregar parada" como fila chica */
-html body #addDestinationBtn { display: inline-flex !important; align-items: center; gap: 8px; margin: 10px 0 4px 6px !important; font-size: 13.5px !important; }
+html body #addDestinationBtn { display: inline-flex !important; align-items: center; gap: 8px; margin: 10px 0 4px 6px !important; font-size: 15px !important; }
 
 /* Lugares guardados como píldoras */
 html body #placeChips:not(:empty) { display: flex !important; gap: 8px; overflow-x: auto; margin: 0 0 12px; padding-bottom: 2px; scrollbar-width: none; }
 html body #placeChips .place-chip {
   flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(140, 146, 156, .25) !important;
-  background: transparent !important; color: inherit !important; font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0;
+  background: transparent !important; color: inherit !important; font-size: 15px; font-weight: 600; text-transform: none; letter-spacing: 0;
 }
 
 /* Servicios: lista con tilde, sin cajas pesadas */
 html body #requestForm .service-field { margin-top: 18px !important; }
 html body #requestForm .service-field:has(.service-empty) { display: none !important; }
-html body #requestForm .service-field > label { margin: 0 0 10px 2px !important; font-size: 12px !important; font-weight: 700 !important; letter-spacing: .12em !important; text-transform: uppercase !important; color: var(--muted, #8a8f98) !important; }
+html body #requestForm .service-field > label { margin: 0 0 10px 2px !important; font-size: 15px !important; font-weight: 700 !important; letter-spacing: .12em !important; text-transform: uppercase !important; color: var(--muted, #d5d9df) !important; }
 html body #requestForm .service-options { gap: 8px !important; }
 html body #requestForm .service-option {
   position: relative; grid-template-columns: 56px 1fr auto !important; gap: 14px !important; min-height: 72px !important;
@@ -461,9 +461,9 @@ html[data-theme="dark"] body #requestForm .service-option { background: #191b20 
 html body #requestForm .service-option::before {
   width: 56px !important; height: 44px !important; border-radius: 14px !important; background-size: 30px !important;
 }
-html body #requestForm .service-option strong { font-size: 16px !important; font-weight: 700; }
-html body #requestForm .service-option small { font-size: 12.5px !important; line-height: 1.35; }
-html body #requestForm .service-option b { font-family: var(--display); font-variation-settings: "wdth" 110; font-size: 18px !important; font-weight: 800 !important; color: inherit !important; }
+html body #requestForm .service-option strong { font-size: 18px !important; font-weight: 700; }
+html body #requestForm .service-option small { font-size: 15px !important; line-height: 1.35; }
+html body #requestForm .service-option b { font-family: var(--display); font-variation-settings: "wdth" 110; font-size: 20px !important; font-weight: 800 !important; color: inherit !important; }
 html[data-theme="dark"] body #requestForm .service-option.selected { border-color: var(--accent) !important; background: linear-gradient(180deg, rgba(232, 0, 61, .14), rgba(232, 0, 61, .06)) !important; }
 html body #requestForm .service-option.selected::after {
   content: ""; position: absolute; top: -7px; right: -5px; width: 22px; height: 22px; border-radius: 50%;
@@ -476,14 +476,14 @@ html body #requestForm .service-option.selected::before { background-color: var(
 html body #requestForm .form-actions { background: transparent !important; }
 html body #requestButton {
   display: flex !important; align-items: center; justify-content: center; gap: 10px;
-  min-height: 58px !important; border-radius: 999px !important; font-size: 17px !important; font-weight: 700 !important;
+  min-height: 58px !important; border-radius: 999px !important; font-size: 19px !important; font-weight: 700 !important;
 }
-html body #requestButton:not(:disabled)::after { content: "→"; font-size: 20px; transition: transform .2s var(--ui-ease); }
+html body #requestButton:not(:disabled)::after { content: "→"; font-size: 21px; transition: transform .2s var(--ui-ease); }
 html body #requestButton:not(:disabled):hover::after { transform: translateX(4px); }
 html[data-theme="dark"] body #requestButton:disabled { background: #191b20 !important; color: #5d626b !important; }
 
 /* Aviso de privacidad: una línea discreta con candado */
-html body #requestForm .form-note { justify-content: center; text-align: center; font-size: 11px !important; opacity: .55; margin: 12px 0 0 !important; }
+html body #requestForm .form-note { justify-content: center; text-align: center; font-size: 15px !important; opacity: .55; margin: 12px 0 0 !important; }
 html body #requestForm .form-note svg { display: none; }
 html body #requestForm .form-note span::before { content: "🔒 "; filter: grayscale(1); }
 
@@ -525,14 +525,14 @@ html body #requestView .map-title { border: 1px solid rgba(140, 146, 156, .2) !i
 ═══════════════════════════════════════════════════════════════ */
 /* Tus datos para el conductor */
 html body #requestForm .contact-box { margin-top: 16px; }
-html body #requestForm .contact-head { display: block; margin: 0 0 10px 2px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted, #8a8f98); }
+html body #requestForm .contact-head { display: block; margin: 0 0 10px 2px; font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted, #d5d9df); }
 html body #requestForm .contact-row { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; }
 html body #requestForm .contact-row input {
   height: 50px; padding: 0 16px; border-radius: 16px; border: 1px solid transparent; background: #f2f4f7;
-  font: inherit; font-size: 15px; font-weight: 600; color: inherit; outline: none; transition: border-color .2s, box-shadow .2s; min-width: 0;
+  font: inherit; font-size: 17px; font-weight: 600; color: inherit; outline: none; transition: border-color .2s, box-shadow .2s; min-width: 0;
 }
 html[data-theme="dark"] body #requestForm .contact-row input { background: #191b20; border-color: rgba(255, 255, 255, .05); color: #f2f3f5; }
-html body #requestForm .contact-row input::placeholder { font-weight: 500; color: #7a808a; }
+html body #requestForm .contact-row input::placeholder { font-weight: 500; color: #c9ccd3; }
 html body #requestForm .contact-row input:focus { border-color: rgba(232, 0, 61, .55); box-shadow: 0 0 0 4px rgba(232, 0, 61, .12); }
 
 /* Seguimiento: sin el subtítulo ni la caja amarilla */
@@ -540,14 +540,14 @@ html body #tripStatusPanel .panel-heading { display: block !important; margin: 0
 html body #tripStatusPanel .panel-heading p { display: none !important; }
 html body #tripStatusPanel .panel-heading h2 { font-size: 28px !important; margin: 0 !important; }
 html body #tripStatusPanel .panel-heading::before {
-  content: "Viaje en curso"; display: inline-flex; margin-bottom: 6px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+  content: "Viaje en curso"; display: inline-flex; margin-bottom: 6px; font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
 }
 
 /* Barra de progreso en 4 pasos */
 html body #tripStatusPanel .trip-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 6px; }
 html body #tripStatusPanel .trip-steps i { height: 4px; border-radius: 99px; background: rgba(140, 146, 156, .22); overflow: hidden; position: relative; }
 html body #tripStatusPanel .trip-steps i::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ui-ease); }
-html body #tripStatusPanel .trip-steps-labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; font-size: 11px; font-weight: 600; color: var(--muted, #8a8f98); }
+html body #tripStatusPanel .trip-steps-labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; font-size: 15px; font-weight: 600; color: var(--muted, #d5d9df); }
 html body #tripStatusPanel:is([data-status="pending"], [data-status="searching"], [data-status="scheduled"]) .trip-steps i:nth-child(1)::after { animation: uiStepLoad 1.6s ease-in-out infinite; }
 html body #tripStatusPanel:is([data-status="assigned"], [data-status="arriving"], [data-status="waiting"], [data-status="in_progress"], [data-status="completed"]) .trip-steps i:nth-child(1)::after,
 html body #tripStatusPanel:is([data-status="assigned"], [data-status="arriving"], [data-status="waiting"], [data-status="in_progress"], [data-status="completed"]) .trip-steps i:nth-child(2)::after,
@@ -576,8 +576,8 @@ html body #tripStatusPanel .status-row.arrived .status-pulse::before,
 html body #tripStatusPanel .status-row.arrived .status-pulse::after { background: #1f9e66; }
 html body #tripStatusPanel .status-row.cancelled .status-pulse::before,
 html body #tripStatusPanel .status-row.cancelled .status-pulse::after { animation: none; }
-html body #tripStatusPanel .status-copy strong { display: block; font-family: var(--display); font-variation-settings: "wdth" 110; font-size: 19px !important; font-weight: 800; letter-spacing: -.01em; color: inherit !important; }
-html body #tripStatusPanel .status-copy small { display: block; margin-top: 3px; font-size: 13px; color: var(--muted, #8a8f98); }
+html body #tripStatusPanel .status-copy strong { display: block; font-family: var(--display); font-variation-settings: "wdth" 110; font-size: 20px !important; font-weight: 800; letter-spacing: -.01em; color: inherit !important; }
+html body #tripStatusPanel .status-copy small { display: block; margin-top: 3px; font-size: 15px; color: var(--muted, #d5d9df); }
 
 /* Recorrido con la misma línea que el pedido */
 html body #tripStatusPanel .route-list {
@@ -595,7 +595,7 @@ html body #tripStatusPanel .route-marker {
 }
 html[data-theme="light"] body #tripStatusPanel .route-marker { background: #15181d !important; box-shadow: 0 0 0 4px rgba(21, 24, 29, .12) !important; }
 html body #tripStatusPanel .route-item + .route-item .route-marker { border-radius: 3px !important; background: var(--accent) !important; box-shadow: 0 0 0 4px rgba(232, 0, 61, .22) !important; }
-html body #tripStatusPanel .route-label { display: block; font-size: 11px !important; color: var(--muted, #8a8f98) !important; }
+html body #tripStatusPanel .route-label { display: block; font-size: 15px !important; color: var(--muted, #d5d9df) !important; }
 html body #tripStatusPanel .route-address { display: block; font-weight: 600 !important; }
 
 /* Tarjeta del conductor */
@@ -604,15 +604,15 @@ html body #tripStatusPanel .driver-card:not(.hidden) {
   border: 1px solid rgba(232, 0, 61, .3) !important; animation: uiPop .35s var(--ui-ease) both;
 }
 html body #tripStatusPanel .driver-avatar { background: var(--accent) !important; color: #fff !important; font-family: var(--display); font-weight: 800 !important; }
-html body #tripStatusPanel .driver-card strong { display: block; font-size: 17px; }
-html body #tripStatusPanel .driver-card span { font-size: 13px; color: var(--muted, #8a8f98); }
-html body #tripStatusPanel .updated { font-size: 12px; color: var(--muted, #8a8f98); }
+html body #tripStatusPanel .driver-card strong { display: block; font-size: 19px; }
+html body #tripStatusPanel .driver-card span { font-size: 15px; color: var(--muted, #d5d9df); }
+html body #tripStatusPanel .updated { font-size: 15px; color: var(--muted, #d5d9df); }
 
 /* Mensajes como tarjeta */
 html body #tripStatusPanel .chat { margin-top: 16px !important; padding: 14px !important; border-radius: 20px !important; background: #191b20 !important; border: 1px solid rgba(255, 255, 255, .05) !important; }
 html[data-theme="light"] body #tripStatusPanel .chat { background: #f2f4f7 !important; border-color: transparent !important; }
-html body #tripStatusPanel .chat-head strong { font-size: 14px; }
-html body #tripStatusPanel .messages .notice { background: transparent !important; border: 0 !important; padding: 6px 0 !important; color: var(--muted, #8a8f98) !important; }
+html body #tripStatusPanel .chat-head strong { font-size: 16px; }
+html body #tripStatusPanel .messages .notice { background: transparent !important; border: 0 !important; padding: 6px 0 !important; color: var(--muted, #d5d9df) !important; }
 html[data-theme="dark"] body #tripStatusPanel .chat-form input { background: #0e0f12 !important; border-color: rgba(255, 255, 255, .06) !important; color: #f2f3f5 !important; }
 
 /* El cartel de recorrido del pedido no se muestra durante el viaje */
@@ -630,12 +630,12 @@ html body .livi-route-row + .livi-route-row .livi-route-dot { position: absolute
 html body .livi-route-dot { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; position: relative; z-index: 1; }
 html body .livi-route-dot.is-origin { background: #f2f3f5; box-shadow: 0 0 0 4px rgba(242, 243, 245, .15); }
 html body .livi-route-dot.is-destination { background: #e8003d; border-radius: 4px; box-shadow: 0 0 0 4px rgba(232, 0, 61, .2); }
-html body .livi-route-row input { flex: 1; min-width: 0; height: 56px; border: 0 !important; background: transparent !important; color: #f2f3f5 !important; font: 500 17px Inter, system-ui, sans-serif; outline: none; box-shadow: none !important; padding: 0; text-align: left; }
-html body .livi-route-row input::placeholder { color: #8a9099; }
+html body .livi-route-row input { flex: 1; min-width: 0; height: 56px; border: 0 !important; background: transparent !important; color: #f2f3f5 !important; font: 500 19px Inter, system-ui, sans-serif; outline: none; box-shadow: none !important; padding: 0; text-align: left; }
+html body .livi-route-row input::placeholder { color: #c9ccd3; }
 html body .livi-route-card:focus-within { border-color: #e8003d; box-shadow: 0 0 0 4px rgba(232, 0, 61, .18), 0 16px 40px rgba(0, 0, 0, .45); }
 html body .livi-route-locate { flex: 0 0 auto; width: 42px; height: 42px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(232, 0, 61, .14); color: #e8003d; cursor: pointer; }
 html body .livi-route-locate:active { transform: scale(.94); }
-html body .livi-route-go { height: 56px; border: 0; border-radius: 999px; background: #e8003d; color: #fff; font: 700 17px Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 12px 30px rgba(232, 0, 61, .35); }
+html body .livi-route-go { height: 56px; border: 0; border-radius: 999px; background: #e8003d; color: #fff; font: 700 19px Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 12px 30px rgba(232, 0, 61, .35); }
 html body .livi-route-go::after { content: " →"; }
 html body .livi-route-go:active { transform: scale(.98); }
 
@@ -647,8 +647,8 @@ html body .livi-route-go:active { transform: scale(.98); }
 .lv-suggest-item:hover, .lv-suggest-item.is-active, .lv-suggest-item:active { background: #22252c; }
 .lv-suggest-pin { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; background: rgba(232, 0, 61, .14) no-repeat center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8003d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E"); }
 .lv-suggest-text { display: grid; gap: 2px; min-width: 0; }
-.lv-suggest-text strong { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lv-suggest-text small { font-size: 13px; color: #8a9099; }
+.lv-suggest-text strong { font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-suggest-text small { font-size: 15px; color: #c9ccd3; }
 html[data-theme="light"] .lv-suggest { background: #fff; border-color: #e3e8ef; box-shadow: 0 18px 44px rgba(15, 25, 35, .16); }
 html[data-theme="light"] .lv-suggest-item { color: #0f1923; }
 html[data-theme="light"] .lv-suggest-item:hover, html[data-theme="light"] .lv-suggest-item.is-active { background: #f3f5f8; }
@@ -708,11 +708,11 @@ html body .trip-done-copy > :nth-child(2) { animation-delay: .33s; }
 html body .trip-done-copy > :nth-child(3) { animation-delay: .41s; }
 html body .trip-done-copy > :nth-child(n + 4) { animation-delay: .49s; }
 html body .trip-done h2 { margin: 0; font-family: var(--display); font-variation-settings: "wdth" 114; font-size: 44px; font-weight: 800; letter-spacing: -.02em; }
-html body .trip-done p { margin: 0; font-size: 16px; color: #c9ccd3; }
+html body .trip-done p { margin: 0; font-size: 18px; color: #c9ccd3; }
 html body .trip-done-fare { font-family: var(--display); font-size: 30px; font-weight: 800; }
 html body .trip-done-fare:empty { display: none; }
-html body .trip-done small { font-size: 14px; color: #a4a9b3; }
-html body .trip-done .btn { width: 100%; min-height: 56px; margin-top: 14px; border-radius: 999px !important; font-size: 16px; font-weight: 700; }
+html body .trip-done small { font-size: 16px; color: #c9ccd3; }
+html body .trip-done .btn { width: 100%; min-height: 56px; margin-top: 14px; border-radius: 999px !important; font-size: 18px; font-weight: 700; }
 html body .trip-done-copy > .trip-done-timer { width: 90px; height: 3px; margin-top: 8px; border-radius: 9px; background: rgba(255, 255, 255, .6); animation: uiDoneTimer 7s linear both; }
 @keyframes uiDoneTimer { from { transform: scaleX(1) } to { transform: scaleX(0) } }
 
@@ -745,3 +745,10 @@ html body #requestForm .service-option[data-service-id="1"]::before,
 html body .livi-pick-opt[data-id="1"]::before { background-image: url("../assets/vendor/3d-2/lado-rojo.webp") !important; }
 html body #requestForm .service-option.selected::before,
 html body .livi-pick-opt.selected::before { transform: scale(1.14) translateX(-3px); }
+
+/* Letra grande y simple (pedido del 31/12): nada por debajo de 15 px y 19–20 donde se escribe. */
+html body input:not([type=checkbox]):not([type=radio]), html body textarea, html body select { font-size: 19px !important; }
+html body input::placeholder, html body textarea::placeholder { color: var(--muted) !important; opacity: 1; }
+html body .livi-intro input::placeholder { color: #c9ccd3 !important; }
+html body .livi-intro-bubble { text-wrap: balance; }
+html[data-theme="light"] .lv-suggest-item small { color: #3b4751; }
