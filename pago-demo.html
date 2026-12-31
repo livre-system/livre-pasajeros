@@ -53,6 +53,7 @@
       if (!r.ok) throw Error(r.status === 404 ? 'No encontramos este pago. Pedí el viaje de nuevo.' : d.detail || 'No pudimos registrar el pago. Probá de nuevo.');
       return d;
     };
+    if (key && !key.startsWith('livre_')) $('back').href = '/?token=' + encodeURIComponent(key);
     call('GET').then(d => {
       $('amount').textContent = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(d.amount);
       $('route').textContent = d.origin && d.destination ? d.origin + ' → ' + d.destination : '';
